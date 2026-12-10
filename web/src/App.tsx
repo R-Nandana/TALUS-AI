@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './services/api';
 import CommandCenter from './components/CommandCenter';
 import MineControlRoom from './components/MineControlRoom';
+import MineDigitalTwin from './components/MineDigitalTwin';
+import SectorIntelligence from './components/SectorIntelligence';
 import SectorAnalysis from './components/SectorAnalysis';
 import HazardSimulator from './components/HazardSimulator';
 import WorkerSafety from './components/WorkerSafety';
@@ -14,15 +17,42 @@ import {
   Database, FileText, Gauge, HelpCircle, Layers3, Menu, Mountain, Search,
   Settings, ShieldCheck, Sun, BrainCircuit
 } from 'lucide-react';
+import type { AlertRecord, SectorRecord } from './types';
 
 export default function App() {
-  const [entered, setEntered] = useState(false);
+  return <BrowserRouter><Application /></BrowserRouter>;
+}
+
+const APP_MODULES = [
+  'Executive Overview', 'Mine Control Room', '3D Mine Digital Twin', 'Sector Intelligence',
+  'Risk Analysis', 'Data Intelligence', 'Geological Materials', 'Risk Timeline',
+  'TALUS AI Copilot', 'Evidence Explorer', 'Scenario Simulator', 'Advanced Analytics',
+  'Alert Centre', 'Model Performance', 'Explainable AI', 'ML Rigor',
+  'Research Documentation', 'Reports', 'Activity History', 'Settings', 'System Health',
+  'Sector Analysis', 'Emergency & TARP', 'Adaptive ML & TTA', 'Worker Safety & Risk Zones',
+  'AI Vision & YOLO'
+];
+
+function moduleSlug(moduleName: string) {
+  return moduleName.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function moduleFromPath(pathname: string) {
+  const slug = pathname.split('/').filter(Boolean).slice(1).join('/');
+  return APP_MODULES.find((moduleName) => moduleSlug(moduleName) === slug) || null;
+}
+
+function Application() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const entered = location.pathname.startsWith('/app');
+  const selectedModule = moduleFromPath(location.pathname) || 'Executive Overview';
+  const setSelectedModule = (moduleName: string) => navigate(`/app/${moduleSlug(moduleName)}`);
   const [showAuth, setShowAuth] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [selectedModule, setSelectedModule] = useState("Executive Overview");
   const [targetSector, setTargetSector] = useState("S4");
-  const [sectors, setSectors] = useState([]);
-  const [activeAlerts, setActiveAlerts] = useState([]);
+  const [sectors, setSectors] = useState<SectorRecord[]>([]);
+  const [activeAlerts, setActiveAlerts] = useState<AlertRecord[]>([]);
   const [workersDanger, setWorkersDanger] = useState([]);
   const [connected, setConnected] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -112,7 +142,7 @@ export default function App() {
   return (
     <>
       {!entered ? (
-        <LandingPage onEnter={() => setEntered(true)} onAuth={() => setShowAuth(true)} />
+        <LandingPage onEnter={() => navigate('/app/executive-overview')} onAuth={() => setShowAuth(true)} />
       ) : (
         <ApplicationShell
           collapsed={collapsed}
@@ -129,13 +159,13 @@ export default function App() {
           handleRunDemo={handleRunDemo}
         />
       )}
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} onDemo={() => { setShowAuth(false); setEntered(true); }} />}
+      {showAuth && <AuthModal onClose={() => setShowAuth(false)} onDemo={() => { setShowAuth(false); navigate('/app/executive-overview'); }} />}
       {toastMessage && <div className="toast"><AlertTriangle size={16} />{toastMessage}</div>}
     </>
   );
 }
 
-function LandingPage({ onEnter, onAuth }) {
+function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => void }) {
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   return (
     <div className="landing">
@@ -175,7 +205,7 @@ function LandingPage({ onEnter, onAuth }) {
             <div className="terrain-card">
               <div className="terrain-head"><span>SCHEMATIC DIGITAL TWIN</span><span><span className="status-dot" /> HISTORICAL / SYNTHETIC</span></div>
               <div className="terrain">
-                {[65, 56, 47, 38, 29].map((w, i) => <div key={w} className={`bench bench-${i}`} style={{ '--w': `${w}%` }} />)}
+                {[65, 56, 47, 38, 29].map((w, i) => <div key={w} className={`bench bench-${i}`} style={{ '--w': `${w}%` } as React.CSSProperties} />)}
                 {['S1','S2','S3','S4','S5','S6'].map((sector, i) => <span key={sector} className={`sector-pin pin-${i}`}>{sector}</span>)}
               </div>
               <div className="terrain-footer"><span>RADIAL TERRACE VIEW</span><span>NOT A SURVEYED MODEL</span></div>
@@ -223,7 +253,7 @@ function LandingPage({ onEnter, onAuth }) {
   );
 }
 
-function AuthModal({ onClose, onDemo }) {
+function AuthModal({ onClose, onDemo }: { onClose: () => void; onDemo: () => void }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -257,7 +287,20 @@ function AuthModal({ onClose, onDemo }) {
   );
 }
 
-function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelectedModule, sectors, activeAlerts, connected, highestAlertLevel, targetSector, setTargetSector, refreshTelemetry, handleRunDemo }) {
+function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelectedModule, sectors, activeAlerts, connected, highestAlertLevel, targetSector, setTargetSector, refreshTelemetry, handleRunDemo }: {
+  collapsed: boolean;
+  setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedModule: string;
+  setSelectedModule: (moduleName: string) => void;
+  sectors: SectorRecord[];
+  activeAlerts: AlertRecord[];
+  connected: boolean;
+  highestAlertLevel: number;
+  targetSector: string;
+  setTargetSector: React.Dispatch<React.SetStateAction<string>>;
+  refreshTelemetry: () => Promise<void>;
+  handleRunDemo: () => Promise<void>;
+}) {
   const groups = [
     { title: 'Command Centre', items: [['Executive Overview', Gauge], ['Mine Control Room', Mountain], ['3D Mine Digital Twin', Box], ['Sector Intelligence', Layers3]] },
     { title: 'Intelligence', items: [['Risk Analysis', AlertTriangle], ['Data Intelligence', Database], ['Geological Materials', Layers3], ['Risk Timeline', Activity]] },
@@ -272,8 +315,9 @@ function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelected
   const renderPage = () => {
     if (selectedModule === 'Executive Overview') return <CommandCenter sectors={sectors} activeAlerts={activeAlerts} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
     if (selectedModule === 'Mine Control Room') return <MineControlRoom sectors={sectors} activeAlerts={activeAlerts} connected={connected} onRefresh={refreshTelemetry} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
-    if (selectedModule === 'Sector Intelligence' || selectedModule === 'Sector Analysis') return <SectorAnalysis initialSector={targetSector} sectors={sectors} />;
-    if (selectedModule === '3D Mine Digital Twin') return <HazardSimulator soundEnabled={true} />;
+    if (selectedModule === 'Sector Intelligence') return <SectorIntelligence sectorId={targetSector} sectors={sectors} onSelectSector={setTargetSector} />;
+    if (selectedModule === 'Sector Analysis') return <SectorAnalysis initialSector={targetSector} sectors={sectors} />;
+    if (selectedModule === '3D Mine Digital Twin') return <MineDigitalTwin sectors={sectors} selectedSector={targetSector} onSelectSector={setTargetSector} onOpenAnalysis={(id) => navigate('Sector Intelligence', id)} />;
     if (selectedModule === 'Scenario Simulator') return <HazardSimulator soundEnabled={true} />;
     if (selectedModule === 'Geological Materials') return <VisionYolo />;
     if (selectedModule === 'Adaptive ML & TTA') return <AdaptiveML />;
