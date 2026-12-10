@@ -17,6 +17,7 @@ import {
   Database, FileText, Gauge, HelpCircle, Layers3, Menu, Mountain, Search,
   Settings, ShieldCheck, Sun, BrainCircuit
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { AlertRecord, SectorRecord } from './types';
 
 export default function App() {
@@ -96,7 +97,7 @@ function Application() {
     return () => clearInterval(interval);
   }, []);
 
-  const highestAlertLevel = activeAlerts.reduce((max, a) => Math.max(max, parseInt(a.level) || 0), 0);
+  const highestAlertLevel = activeAlerts.reduce((max, alert) => Math.max(max, Number(alert.level) || 0), 0);
 
   // Play Siren Audio & show toast
   const triggerSirenAlarm = () => {
@@ -105,9 +106,8 @@ function Application() {
 
     if (soundEnabled) {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          const ctx = new AudioCtx();
+        if (window.AudioContext) {
+          const ctx = new window.AudioContext();
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           gain.gain.value = 0.45;
@@ -301,7 +301,7 @@ function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelected
   refreshTelemetry: () => Promise<void>;
   handleRunDemo: () => Promise<void>;
 }) {
-  const groups = [
+  const groups: Array<{ title: string; items: Array<[string, LucideIcon]> }> = [
     { title: 'Command Centre', items: [['Executive Overview', Gauge], ['Mine Control Room', Mountain], ['3D Mine Digital Twin', Box], ['Sector Intelligence', Layers3]] },
     { title: 'Intelligence', items: [['Risk Analysis', AlertTriangle], ['Data Intelligence', Database], ['Geological Materials', Layers3], ['Risk Timeline', Activity]] },
     { title: 'Decision Support', items: [['TALUS AI Copilot', BrainCircuit], ['Evidence Explorer', Search], ['Scenario Simulator', BarChart3], ['Advanced Analytics', BarChart3], ['Alert Centre', Bell]] },
@@ -357,7 +357,7 @@ function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelected
             <button className="profile-btn"><CircleUserRound size={18} /><span>Demo</span><ChevronDown size={14} /></button>
           </div>
         </header>
-        <main className="app-content">
+        <main className="app-content mx-auto w-full">
           {renderPage()}
           <footer className="app-footer">TALUS academic prototype · Synthetic telemetry · Qualified human review required</footer>
         </main>
