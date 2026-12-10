@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Activity, AlertCircle, ArrowDownRight, ArrowUpRight, ChevronDown, Clock3, RefreshCw, ShieldCheck } from 'lucide-react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { Activity, AlertCircle, ArrowDownRight, ChevronDown, Clock3, RefreshCw, ShieldCheck } from 'lucide-react';
 import { api } from '../services/api';
 import type { HistoricalSectorRecord, SectorRecord } from '../types';
 
@@ -107,7 +107,7 @@ export default function SectorIntelligence({ sectorId, sectors, onSelectSector }
       {sector && (
         <>
           <section className="sector-hero-grid">
-            <article className="sector-condition-card" style={{ '--risk-color': RISK_COLORS[risk] || '#708090' }}>
+            <article className="sector-condition-card" style={{ '--risk-color': RISK_COLORS[risk] || '#708090' } as CSSProperties}>
               <div className="sector-condition-top"><span className="sector-intel-kicker">CURRENT MODEL CLASS</span><span className="sector-class-chip">{risk}</span></div>
               <strong>{sector.sector_id}</strong>
               <span>Latest backend sector overview</span>

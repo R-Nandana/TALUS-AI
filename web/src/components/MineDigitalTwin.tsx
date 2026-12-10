@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Expand, Eye, EyeOff, Map, Minus, Mountain, Plus, RotateCcw } from 'lucide-react';
 import type { SectorRecord } from '../types';
 
@@ -146,7 +146,7 @@ export default function MineDigitalTwin({ sectors, selectedSector, onSelectSecto
         <aside className="twin-detail-panel">
           <div className="twin-detail-header">
             <div><span className="twin-overline">SELECTED SECTOR</span><h2>{selected?.sector_id || 'No sector selected'}</h2></div>
-            {selected && <span className="twin-risk-badge" style={{ '--risk-color': RISK_COLORS[selectedRisk] }}>{selectedRisk}</span>}
+            {selected && <span className="twin-risk-badge" style={{ '--risk-color': RISK_COLORS[selectedRisk] } as CSSProperties}>{selectedRisk}</span>}
           </div>
           {selected ? (
             <>
