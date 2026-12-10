@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { api } from './services/api';
-import Sidebar from './components/Sidebar';
-import StreamlitHeader from './components/StreamlitHeader';
 import CommandCenter from './components/CommandCenter';
 import SectorAnalysis from './components/SectorAnalysis';
 import HazardSimulator from './components/HazardSimulator';
@@ -9,9 +7,18 @@ import WorkerSafety from './components/WorkerSafety';
 import VisionYolo from './components/VisionYolo';
 import AdaptiveML from './components/AdaptiveML';
 import EmergencyTARP from './components/EmergencyTARP';
+import EnterprisePages from './components/EnterprisePages';
+import {
+  Activity, AlertTriangle, BarChart3, Bell, Box, ChevronDown, CircleUserRound,
+  Database, FileText, Gauge, HelpCircle, Layers3, Menu, Mountain, Search,
+  Settings, ShieldCheck, Sun, BrainCircuit
+} from 'lucide-react';
 
 export default function App() {
-  const [selectedModule, setSelectedModule] = useState("Command Center");
+  const [entered, setEntered] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [selectedModule, setSelectedModule] = useState("Executive Overview");
   const [targetSector, setTargetSector] = useState("S4");
   const [sectors, setSectors] = useState([]);
   const [activeAlerts, setActiveAlerts] = useState([]);
@@ -102,116 +109,27 @@ export default function App() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'radial-gradient(circle at 12% 5%, #0f1a30 0%, #070b14 45%, #030509 100%)', color: '#f8fafc' }}>
-      
-      {/* Streamlit Sidebar */}
-      <Sidebar
-        selectedModule={selectedModule}
-        onSelectModule={setSelectedModule}
-        onRunDemo={handleRunDemo}
-      />
-
-      {/* Main Content Area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        
-        {/* Mission Control Header */}
-        <StreamlitHeader
+    <>
+      {!entered ? (
+        <LandingPage onEnter={() => setEntered(true)} onAuth={() => setShowAuth(true)} />
+      ) : (
+        <ApplicationShell
+          collapsed={collapsed}
+          setCollapsed={setCollapsed}
+          selectedModule={selectedModule}
+          setSelectedModule={setSelectedModule}
+          sectors={sectors}
+          activeAlerts={activeAlerts}
           connected={connected}
-          tarpLevel={highestAlertLevel}
-          soundEnabled={soundEnabled}
-          setSoundEnabled={setSoundEnabled}
-          language={language}
-          setLanguage={setLanguage}
-          onTriggerSiren={triggerSirenAlarm}
+          highestAlertLevel={highestAlertLevel}
+          targetSector={targetSector}
+          setTargetSector={setTargetSector}
+          refreshTelemetry={refreshTelemetry}
+          handleRunDemo={handleRunDemo}
         />
-
-        {/* Toast Alert popup if triggered */}
-        {toastMessage && (
-          <div style={{ 
-            background: 'rgba(255, 23, 68, 0.95)', 
-            color: '#ffffff', 
-            padding: '12px 20px', 
-            margin: '12px 28px 0 28px', 
-            borderRadius: '8px', 
-            fontWeight: 'bold', 
-            fontSize: '0.88rem',
-            boxShadow: '0 4px 20px rgba(255,23,68,0.4)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px'
-          }}>
-            <span>{toastMessage}</span>
-          </div>
-        )}
-
-        {/* Module Content */}
-        <main style={{ 
-          maxWidth: '1580px', 
-          width: '100%', 
-          margin: '0 auto', 
-          padding: '24px 28px 40px 28px',
-          flex: 1
-        }}>
-          {selectedModule === "Command Center" && (
-            <CommandCenter
-              sectors={sectors}
-              activeAlerts={activeAlerts}
-              workersDanger={workersDanger}
-              tarpLevel={highestAlertLevel}
-              onNavigateToSector={handleNavigateToSector}
-            />
-          )}
-
-          {selectedModule === "Sector Analysis" && (
-            <SectorAnalysis
-              initialSector={targetSector}
-              sectors={sectors}
-            />
-          )}
-
-          {selectedModule === "3D Hazard Simulator" && (
-            <HazardSimulator
-              soundEnabled={soundEnabled}
-            />
-          )}
-
-          {selectedModule === "Worker Safety & Risk Zones" && (
-            <WorkerSafety />
-          )}
-
-          {selectedModule === "AI Vision & YOLO" && (
-            <VisionYolo />
-          )}
-
-          {selectedModule === "Adaptive ML & TTA" && (
-            <AdaptiveML />
-          )}
-
-          {selectedModule === "Emergency & TARP" && (
-            <EmergencyTARP
-              sectors={sectors}
-              activeAlerts={activeAlerts}
-              onRefreshAlerts={refreshTelemetry}
-              onNavigateToModule={setSelectedModule}
-            />
-          )}
-
-          {/* Streamlit Mandatory Disclaimer Footer */}
-          <footer style={{ 
-            borderTop: '1px solid rgba(0,242,254,0.15)', 
-            paddingTop: '16px', 
-            marginTop: '36px', 
-            color: '#64748b', 
-            fontSize: '0.78rem', 
-            textAlign: 'center' 
-          }}>
-            <b>DISCLAIMER:</b> TALUS is an academic prototype decision-support system built for demonstration with synthetic telemetry.
-            It does not constitute certified geotechnical engineering consulting. All operational mine safety mandates require certified professional review.
-          </footer>
-        </main>
-
-      </div>
-
-    </div>
+      )}
+      {showAuth && <AuthModal onClose={() => setShowAuth(false)} onDemo={() => { setShowAuth(false); setEntered(true); }} />}
+      {toastMessage && <div className="toast"><AlertTriangle size={16} />{toastMessage}</div>}
+    </>
   );
 }

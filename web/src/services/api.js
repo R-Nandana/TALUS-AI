@@ -33,6 +33,12 @@ async function fetchJson(endpoint, options = {}) {
 }
 
 export const api = {
+  login: (username, password) =>
+    fetchJson('/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    }),
   // System & Meta
   getHealth: () => fetchJson('/health'),
   getSystemHealthDetail: () => fetchJson('/system/health-detail'),
