@@ -308,7 +308,7 @@ function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelected
     { title: 'Research', items: [['Model Performance', ShieldCheck], ['Explainable AI', BrainCircuit], ['ML Rigor', Activity], ['Research Documentation', FileText]] },
     { title: 'System', items: [['Reports', FileText], ['Activity History', Activity], ['Settings', Settings], ['System Health', ShieldCheck]] },
   ];
-  const navigate = (name, sector) => {
+  const navigate = (name: string, sector?: string) => {
     if (sector) setTargetSector(sector);
     setSelectedModule(name);
   };
