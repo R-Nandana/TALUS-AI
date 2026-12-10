@@ -34,12 +34,6 @@ def detect_mine_hazards(image_bytes: bytes, run_yolo: bool = True) -> Dict[str, 
     (tension cracks, rockfall boulders, water seeps) based on visual features.
     """
     img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-<<<<<<< HEAD
-    w, h = img.size
-    
-    # Run YOLO detection
-    results = model.predict(img, conf=0.25, imgsz=320, device="cpu", max_det=50, verbose=False)
-=======
     img.thumbnail((640, 640))
     model = None
     if run_yolo:
@@ -59,8 +53,6 @@ def detect_mine_hazards(image_bytes: bytes, run_yolo: bool = True) -> Dict[str, 
     else:
         results = ()
         engine = "texture_screen"
-
->>>>>>> 0108a1fa3a5ac61af789bd21304a53ec2f20a9b6
     boxes_out = []
     detected_classes = []
     
