@@ -133,3 +133,189 @@ export default function App() {
     </>
   );
 }
+
+function LandingPage({ onEnter, onAuth }) {
+  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  return (
+    <div className="landing">
+      <header className="landing-nav">
+        <button className="brand" onClick={() => scrollTo('overview')}><span className="brand-mark"><Mountain size={18} /></span><span>TALUS</span></button>
+        <nav>
+          <button onClick={() => scrollTo('overview')}>Overview</button>
+          <button onClick={() => scrollTo('technology')}>Technology</button>
+          <button onClick={() => scrollTo('capabilities')}>Capabilities</button>
+          <button onClick={() => scrollTo('research')}>Research</button>
+          <button onClick={() => scrollTo('about')}>About</button>
+        </nav>
+        <div className="landing-actions">
+          <button className="text-btn" onClick={onAuth}>Sign In</button>
+          <button className="primary-btn" onClick={onEnter}>Launch Demo</button>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero" id="overview">
+          <div className="hero-grid" />
+          <div className="hero-copy">
+            <span className="eyebrow"><span className="status-dot" /> SYNTHETIC DEMONSTRATION PLATFORM</span>
+            <h1>Intelligence<br />beneath the surface.</h1>
+            <p>Physics-informed artificial intelligence for open-pit mine slope stability assessment, explainable risk intelligence, and evidence-grounded engineering decision support.</p>
+            <div className="hero-actions">
+              <button className="primary-btn" onClick={onEnter}>Launch Control Room <span>→</span></button>
+              <button className="secondary-btn" onClick={() => scrollTo('technology')}>Explore Technology</button>
+            </div>
+            <div className="hero-proof">
+              <div><strong>10</strong><span>Mining sectors</span></div>
+              <div><strong>1,200</strong><span>Synthetic records</span></div>
+              <div><strong>84.17%</strong><span>Held-out accuracy</span></div>
+            </div>
+          </div>
+          <div className="hero-visual">
+            <div className="terrain-card">
+              <div className="terrain-head"><span>SCHEMATIC DIGITAL TWIN</span><span><span className="status-dot" /> HISTORICAL / SYNTHETIC</span></div>
+              <div className="terrain">
+                {[65, 56, 47, 38, 29].map((w, i) => <div key={w} className={`bench bench-${i}`} style={{ '--w': `${w}%` }} />)}
+                {['S1','S2','S3','S4','S5','S6'].map((sector, i) => <span key={sector} className={`sector-pin pin-${i}`}>{sector}</span>)}
+              </div>
+              <div className="terrain-footer"><span>RADIAL TERRACE VIEW</span><span>NOT A SURVEYED MODEL</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="landing-section" id="technology">
+          <span className="eyebrow">INTEGRATED INTELLIGENCE</span>
+          <h2>Physics at the core.<br />Evidence in every decision.</h2>
+          <div className="feature-grid">
+            {[
+              ['01', 'Physics-informed assessment', 'Closed-form Factor of Safety screening combines geotechnical inputs with machine-learning risk assessment.'],
+              ['02', 'Explainable predictions', 'Local contributions and separate research SHAP artifacts make model behavior inspectable.'],
+              ['03', 'Evidence-grounded Copilot', 'The offline assistant retrieves actual sector evidence and distinguishes rule-based output from LLM behavior.'],
+            ].map(([num, title, text]) => (
+              <article key={num}><span>{num}</span><h3>{title}</h3><p>{text}</p></article>
+            ))}
+          </div>
+        </section>
+
+        <section className="landing-section compact" id="capabilities">
+          <div><span className="eyebrow">CONTROL ROOM</span><h2>From telemetry to engineering review.</h2></div>
+          <button className="secondary-btn" onClick={onEnter}>Open the control room</button>
+        </section>
+
+        <section className="landing-section research-band" id="research">
+          <span className="eyebrow">MODEL EVALUATION</span>
+          <div className="research-grid">
+            <div><strong>Support Vector Machine</strong><span>Selected serving model</span></div>
+            <div><strong>84.17%</strong><span>Held-out accuracy</span></div>
+            <div><strong>79.40%</strong><span>Macro F1</span></div>
+            <div><strong>96.68%</strong><span>Macro OVR ROC-AUC</span></div>
+          </div>
+          <p>Offline evaluation on synthetic data does not establish real-world mine-site reliability. The separate research Random Forest is not the serving model.</p>
+        </section>
+
+        <section className="landing-section" id="about">
+          <h2>A research and decision-support prototype.</h2>
+          <p>TALUS does not provide certified geotechnical validation or autonomous safety decisions. Operational mine-safety decisions require qualified human review.</p>
+        </section>
+      </main>
+      <footer className="landing-footer"><div className="brand"><span className="brand-mark"><Mountain size={18} /></span><span>TALUS</span></div><span>Physics-Informed Mine Slope Risk Intelligence</span></footer>
+    </div>
+  );
+}
+
+function AuthModal({ onClose, onDemo }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const login = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await api.login(username, password);
+      onDemo();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <form className="auth-modal" onSubmit={login}>
+        <button type="button" className="modal-close" onClick={onClose}>×</button>
+        <span className="eyebrow">SECURE WORKSPACE</span>
+        <h2>Sign in to TALUS</h2>
+        <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} required /></label>
+        <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+        {error && <div className="auth-error">{error}</div>}
+        <button className="primary-btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <button type="button" className="secondary-btn" onClick={onDemo}>Continue without registration</button>
+      </form>
+    </div>
+  );
+}
+
+function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelectedModule, sectors, activeAlerts, connected, highestAlertLevel, targetSector, setTargetSector, refreshTelemetry, handleRunDemo }) {
+  const groups = [
+    { title: 'Command Centre', items: [['Executive Overview', Gauge], ['Mine Control Room', Mountain], ['3D Mine Digital Twin', Box], ['Sector Intelligence', Layers3]] },
+    { title: 'Intelligence', items: [['Risk Analysis', AlertTriangle], ['Data Intelligence', Database], ['Geological Materials', Layers3], ['Risk Timeline', Activity]] },
+    { title: 'Decision Support', items: [['TALUS AI Copilot', BrainCircuit], ['Evidence Explorer', Search], ['Scenario Simulator', BarChart3], ['Advanced Analytics', BarChart3], ['Alert Centre', Bell]] },
+    { title: 'Research', items: [['Model Performance', ShieldCheck], ['Explainable AI', BrainCircuit], ['ML Rigor', Activity], ['Research Documentation', FileText]] },
+    { title: 'System', items: [['Reports', FileText], ['Activity History', Activity], ['Settings', Settings], ['System Health', ShieldCheck]] },
+  ];
+  const navigate = (name, sector) => {
+    if (sector) setTargetSector(sector);
+    setSelectedModule(name);
+  };
+  const renderPage = () => {
+    if (selectedModule === 'Executive Overview' || selectedModule === 'Mine Control Room') return <CommandCenter sectors={sectors} activeAlerts={activeAlerts} workersDanger={[]} tarpLevel={highestAlertLevel} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
+    if (selectedModule === 'Sector Intelligence' || selectedModule === 'Sector Analysis') return <SectorAnalysis initialSector={targetSector} sectors={sectors} />;
+    if (selectedModule === '3D Mine Digital Twin') return <HazardSimulator soundEnabled={true} />;
+    if (selectedModule === 'Scenario Simulator') return <HazardSimulator soundEnabled={true} />;
+    if (selectedModule === 'Geological Materials') return <VisionYolo />;
+    if (selectedModule === 'Adaptive ML & TTA') return <AdaptiveML />;
+    if (selectedModule === 'Alert Centre') return <EmergencyTARP sectors={sectors} activeAlerts={activeAlerts} onRefreshAlerts={refreshTelemetry} onNavigateToModule={setSelectedModule} />;
+    if (selectedModule === 'Worker Safety & Risk Zones') return <WorkerSafety />;
+    if (selectedModule === 'Risk Analysis') return <SectorAnalysis initialSector={targetSector} sectors={sectors} />;
+    return <EnterprisePages page={selectedModule} sectors={sectors} onNavigate={navigate} />;
+  };
+  return (
+    <div className={`app-shell ${collapsed ? 'collapsed' : ''}`}>
+      <aside className="app-sidebar">
+        <button className="brand app-brand" onClick={() => navigate('Executive Overview')}><span className="brand-mark"><Mountain size={18} /></span>{!collapsed && <span>TALUS</span>}</button>
+        <button className="collapse-btn" onClick={() => setCollapsed(!collapsed)}><Menu size={18} /></button>
+        <nav className="side-nav">
+          {groups.map(group => (
+            <div className="nav-group" key={group.title}>
+              {!collapsed && <span>{group.title}</span>}
+              {group.items.map(([name, Icon]) => (
+                <button key={name} className={selectedModule === name ? 'active' : ''} title={collapsed ? name : undefined} onClick={() => navigate(name)}>
+                  <Icon size={17} /><span>{name}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <button className="demo-btn" onClick={handleRunDemo}><AlertTriangle size={16} />{!collapsed && <span>Severe S4 Demo</span>}</button>
+      </aside>
+      <div className="app-main">
+        <header className="topbar">
+          <div className="breadcrumb"><span>TALUS</span><span>/</span><strong>{selectedModule}</strong></div>
+          <div className="top-actions">
+            <div className="global-search"><Search size={15} /><input placeholder="Search sectors, evidence…" /></div>
+            <div className="sector-select"><Layers3 size={15} /><select value={targetSector} onChange={(e) => setTargetSector(e.target.value)}>{sectors.map(s => <option key={s.sector_id}>{s.sector_id}</option>)}</select></div>
+            <div className={`health ${connected ? '' : 'offline'}`}><span className="status-dot" />{connected ? 'System healthy' : 'Backend unavailable'}</div>
+            <button className="icon-btn"><Sun size={17} /></button>
+            <button className="icon-btn"><Bell size={17} />{activeAlerts.length > 0 && <span className="notification-dot">{activeAlerts.length}</span>}</button>
+            <button className="profile-btn"><CircleUserRound size={18} /><span>Demo</span><ChevronDown size={14} /></button>
+          </div>
+        </header>
+        <main className="app-content">
+          {renderPage()}
+          <footer className="app-footer">TALUS academic prototype · Synthetic telemetry · Qualified human review required</footer>
+        </main>
+      </div>
+    </div>
+  );
+}
