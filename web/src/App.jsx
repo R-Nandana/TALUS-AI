@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from './services/api';
 import CommandCenter from './components/CommandCenter';
+import MineControlRoom from './components/MineControlRoom';
 import SectorAnalysis from './components/SectorAnalysis';
 import HazardSimulator from './components/HazardSimulator';
 import WorkerSafety from './components/WorkerSafety';
@@ -269,7 +270,8 @@ function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelected
     setSelectedModule(name);
   };
   const renderPage = () => {
-    if (selectedModule === 'Executive Overview' || selectedModule === 'Mine Control Room') return <CommandCenter sectors={sectors} activeAlerts={activeAlerts} workersDanger={[]} tarpLevel={highestAlertLevel} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
+    if (selectedModule === 'Executive Overview') return <CommandCenter sectors={sectors} activeAlerts={activeAlerts} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
+    if (selectedModule === 'Mine Control Room') return <MineControlRoom sectors={sectors} activeAlerts={activeAlerts} connected={connected} onRefresh={refreshTelemetry} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
     if (selectedModule === 'Sector Intelligence' || selectedModule === 'Sector Analysis') return <SectorAnalysis initialSector={targetSector} sectors={sectors} />;
     if (selectedModule === '3D Mine Digital Twin') return <HazardSimulator soundEnabled={true} />;
     if (selectedModule === 'Scenario Simulator') return <HazardSimulator soundEnabled={true} />;
