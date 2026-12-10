@@ -67,7 +67,7 @@ Open `http://127.0.0.1:8000/docs` for Swagger.
 ```powershell
 python run_frontend.py
 ```
-Open `http://127.0.0.1:8501`.
+Open `http://localhost:3000` for the high-performance React control room (or pass `--legacy` to launch the old Streamlit UI on `http://127.0.0.1:8501`).
 
 ### 4. Test
 ```powershell

@@ -1,0 +1,344 @@
+/* ==========================================================================
+   TALUS STREAMLIT-THEMED CYBER-INDUSTRIAL DESIGN SYSTEM
+   Exact 1:1 recreation of Streamlit dark theme with deep cosmic obsidian
+   ========================================================================== */
+
+:root {
+  --bg-obsidian: #070b14;
+  --panel-bg: rgba(13, 20, 34, 0.92);
+  --neon-cyan: #00f2fe;
+  --neon-emerald: #00e676;
+  --neon-violet: #a855f7;
+  --neon-amber: #ffab00;
+  --laser-red: #ff1744;
+  --text-pure: #f8fafc;
+  --text-muted: #94a3b8;
+  --sidebar-bg: #080d18;
+  --card-bg: rgba(15, 24, 42, 0.85);
+  --border-cyan: rgba(0, 242, 254, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: radial-gradient(circle at 12% 5%, #0f1a30 0%, #070b14 45%, #030509 100%);
+  background-attachment: fixed;
+  color: var(--text-pure);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #070b14;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 242, 254, 0.25);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-cyan);
+}
+
+/* Streamlit Header / Top Bar */
+.st-header {
+  background: rgba(7, 11, 20, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0, 242, 254, 0.18);
+  padding: 12px 24px;
+}
+
+/* Streamlit Sidebar */
+.st-sidebar {
+  background: var(--sidebar-bg);
+  border-right: 1px solid rgba(0, 242, 254, 0.18);
+  width: 280px;
+  min-width: 280px;
+  min-height: 100vh;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Streamlit Radio Nav */
+.st-radio-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #cbd5e1;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.st-radio-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+.st-radio-item.active {
+  background: rgba(0, 242, 254, 0.12);
+  color: #00f2fe;
+  font-weight: 600;
+  border-left: 3px solid #00f2fe;
+}
+.st-radio-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.st-radio-item.active .st-radio-dot {
+  border-color: #00f2fe;
+}
+.st-radio-dot-inner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00f2fe;
+}
+
+/* Streamlit Metric Card */
+.st-metric {
+  background: var(--panel-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+.st-metric-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.st-metric-value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 4px;
+  line-height: 1.2;
+}
+.st-metric-delta {
+  font-size: 0.78rem;
+  color: #00e676;
+  margin-top: 4px;
+  font-weight: 500;
+}
+.st-metric-delta.danger {
+  color: #ff1744;
+}
+.st-metric-delta.muted {
+  color: #94a3b8;
+}
+
+/* Streamlit Info Box */
+.st-info {
+  background: rgba(15, 24, 42, 0.90);
+  border-left: 4px solid var(--neon-cyan);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  border-top: 1px solid rgba(0, 242, 254, 0.22);
+  border-right: 1px solid rgba(0, 242, 254, 0.22);
+  border-bottom: 1px solid rgba(0, 242, 254, 0.22);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+
+/* Streamlit Error Box */
+.st-error {
+  background: rgba(45, 12, 20, 0.9);
+  border-left: 4px solid var(--laser-red);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  border-top: 1px solid rgba(255, 23, 68, 0.3);
+  border-right: 1px solid rgba(255, 23, 68, 0.3);
+  border-bottom: 1px solid rgba(255, 23, 68, 0.3);
+  font-size: 0.88rem;
+  color: #fecdd3;
+}
+
+/* Streamlit Success Box */
+.st-success {
+  background: rgba(10, 35, 22, 0.9);
+  border-left: 4px solid var(--neon-emerald);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 14px 0;
+  border: 1px solid rgba(0, 230, 118, 0.3);
+  font-size: 0.88rem;
+  color: #a7f3d0;
+}
+
+/* Streamlit Form Container */
+.st-form {
+  background: rgba(13, 20, 34, 0.92);
+  border: 1px solid rgba(0, 242, 254, 0.22);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Streamlit Input Fields */
+.st-input, .st-select, select, input[type="text"], input[type="number"] {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.st-input:focus, .st-select:focus, select:focus, input:focus {
+  border-color: #00f2fe;
+  box-shadow: 0 0 8px rgba(0, 242, 254, 0.3);
+}
+
+/* Streamlit Buttons */
+.st-btn {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.st-btn:hover {
+  background: #334155;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.st-btn:active {
+  transform: translateY(1px);
+}
+.st-btn-primary {
+  background: linear-gradient(135deg, #ff1744, #d50000);
+  border: 1px solid #ff1744;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(255, 23, 68, 0.3);
+}
+.st-btn-primary:hover {
+  background: #ff1744;
+  box-shadow: 0 0 15px rgba(255, 23, 68, 0.5);
+}
+.st-btn-cyan {
+  background: linear-gradient(135deg, #00b4d8, #0077b6);
+  border: 1px solid #00f2fe;
+  color: #ffffff;
+}
+.st-btn-cyan:hover {
+  background: #00f2fe;
+  color: #070b14;
+}
+
+/* Streamlit Badges */
+.badge-neon {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-block;
+  letter-spacing: 0.05em;
+}
+.badge-l0 {
+  background: rgba(0, 230, 118, 0.18);
+  color: var(--neon-emerald);
+  border: 1px solid rgba(0, 230, 118, 0.5);
+}
+.badge-l1 {
+  background: rgba(255, 171, 0, 0.18);
+  color: var(--neon-amber);
+  border: 1px solid rgba(255, 171, 0, 0.5);
+}
+.badge-l2 {
+  background: rgba(249, 115, 22, 0.2);
+  color: #f97316;
+  border: 1px solid rgba(249, 115, 22, 0.5);
+}
+.badge-l3 {
+  background: rgba(255, 23, 68, 0.25);
+  color: var(--laser-red);
+  border: 1px solid var(--laser-red);
+  box-shadow: 0 0 10px rgba(255, 23, 68, 0.4);
+}
+
+/* Streamlit Dataframe Table */
+.st-dataframe {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  background: rgba(13, 20, 34, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.st-dataframe th {
+  background: rgba(15, 24, 42, 0.95);
+  color: #94a3b8;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.st-dataframe td {
+  padding: 10px 14px;
+  color: #f1f5f9;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+.st-dataframe tr:hover td {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Streamlit Chat Messages */
+.st-chat-user {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px 12px 2px 12px;
+  padding: 10px 16px;
+  margin: 8px 0;
+  color: #f8fafc;
+  font-size: 0.88rem;
+  max-width: 80%;
+  margin-left: auto;
+}
+.st-chat-ai {
+  background: rgba(15, 25, 45, 0.95);
+  border: 1px solid rgba(0, 242, 254, 0.3);
+  border-radius: 12px 12px 12px 2px;
+  padding: 12px 18px;
+  margin: 8px 0;
+  color: #f8fafc;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  box-shadow: 0 4px 16px rgba(0, 242, 254, 0.1);
+  max-width: 85%;
+}
