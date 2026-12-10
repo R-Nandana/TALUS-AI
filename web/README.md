@@ -1,16 +1,41 @@
-# React + Vite
+# TALUS React Control Room
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The modern TALUS frontend is a React + TypeScript application built with Vite and Tailwind CSS. It connects to the FastAPI backend at `http://127.0.0.1:8000` by default.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From the repository root, install frontend dependencies once:
 
-## React Compiler
+```powershell
+Set-Location web
+npm install
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+In one terminal, start FastAPI from the repository root:
 
-## Expanding the Oxlint configuration
+```powershell
+python run_backend.py
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+In a second terminal, start the frontend from the repository root:
+
+```powershell
+python run_frontend.py
+```
+
+Open `http://localhost:3000`. To start Vite directly, use `Set-Location web; npm run dev`.
+
+The frontend supports direct navigation to `/app/executive-overview`, `/app/mine-control-room`, `/app/3d-mine-digital-twin`, and `/app/sector-intelligence`.
+
+## Verify a production build
+
+```powershell
+Set-Location web
+npm run build
+```
+
+`npm run build` runs the TypeScript check before creating the Vite production bundle.
+
+## Data and safety scope
+
+The current records are historical synthetic demonstration data, not live mine telemetry. The digital twin is a schematic illustration, not surveyed terrain. TALUS is a research prototype and does not replace qualified engineering review.

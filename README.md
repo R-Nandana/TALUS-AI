@@ -6,12 +6,12 @@ TALUS is a decision-support prototype that combines **geotechnical telemetry, pr
 
 It is deliberately designed so the dashboard does not contain a hidden copy of the prediction logic. The architecture is:
 
-**Processed data → Physics Engine + ML → XAI → SQLite → FastAPI → Streamlit Control Room**
+**Processed data → Physics Engine + ML → XAI → SQLite → FastAPI → React + TypeScript Control Room**
 
 ## What is implemented
 
 ### Phase II
-- **User Interface + Backend Connectivity:** Streamlit communicates with FastAPI over HTTP. The UI does not silently run the model locally when the API is down.
+- **User Interface + Backend Connectivity:** The React + TypeScript control room communicates with FastAPI over HTTP. The legacy Streamlit interface remains available only as an optional fallback.
 - **Preprocessing + EDA:** 1,200 slope telemetry records, 480 rock/soil records and 320 image-derived feature records are available in processed artifacts. The Data Intelligence page exposes distributions, correlations, material statistics and image-texture analysis.
 - **Model Building:** Logistic Regression, SVM, Random Forest and Gradient Boosting are evaluated. The persisted metadata records the selected model and selection metric.
 - **Result Analysis + Business Insights:** physics category, ML probability, local contributors, engineering recommendations, risk distribution and temporal trajectories.
@@ -89,9 +89,12 @@ Open `http://127.0.0.1:8000/docs` for Swagger.
 
 ### 3. Start frontend in another terminal
 ```powershell
+Set-Location web
+npm install
+Set-Location ..
 python run_frontend.py
 ```
-Open `http://localhost:3000` for the high-performance React control room (or pass `--legacy` to launch the old Streamlit UI on `http://127.0.0.1:8501`).
+Open `http://localhost:3000` for the React control room. `python run_frontend.py --legacy` launches the old Streamlit UI on `http://127.0.0.1:8501`.
 
 ### 4. Test
 ```powershell
@@ -119,7 +122,8 @@ The repository includes `render.yaml`, `Dockerfile.backend` and `Dockerfile.fron
 ```text
 TALUS/
 ├── backend/                 # FastAPI + physics + ML inference + SQLite
-├── frontend/                # Streamlit control room
+├── frontend/                # Legacy Streamlit interface
+├── web/                     # React + TypeScript + Tailwind control room
 ├── data/raw/                # source datasets
 ├── data/processed/          # preprocessing outputs
 ├── models/                  # persisted model/preprocessor/metadata
