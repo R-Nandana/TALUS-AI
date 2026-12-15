@@ -1,13 +1,12 @@
+import MineWorkspace from './components/MineWorkspace';
+import Investigation from './components/Investigation';
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './services/api';
 import MineAtlas from './components/MineAtlas';
 import './mission.css';
 import CommandCenter from './components/CommandCenter';
-import MineControlRoom from './components/MineControlRoom';
-import MineDigitalTwin from './components/MineDigitalTwin';
 import SectorIntelligence from './components/SectorIntelligence';
-import SectorAnalysis from './components/SectorAnalysis';
 import HazardSimulator from './components/HazardSimulator';
 import WorkerSafety from './components/WorkerSafety';
 import VisionYolo from './components/VisionYolo';
@@ -171,9 +170,18 @@ function Application() {
 }
 
 function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => void }) {
+  const [film,showFilm]=useState(()=>!sessionStorage.getItem('talus-watched') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function closeFilm(){
+    sessionStorage.setItem('talus-watched','yes');
+    showFilm(false);
+  }
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   return (
     <div className="landing">
+      {film && <div className="film" role="dialog" aria-modal="true" aria-label="TALUS introduction" onKeyDown={e=>{if(e.key==='Escape')closeFilm()}}>
+        <button autoFocus onClick={closeFilm}>Skip intro ×</button>
+        <video src="/talus.mp4" aria-label="TALUS flyover of ten synthetic monitoring sectors" autoPlay playsInline muted controls onEnded={closeFilm} onError={closeFilm}/>
+      </div>}
       <header className="landing-nav">
         <button className="brand" onClick={() => scrollTo('overview')}><span className="brand-mark"><Mountain size={18} /></span><span>TALUS</span></button>
         <nav>
@@ -199,6 +207,7 @@ function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => v
             <div className="hero-actions">
               <button className="primary-btn" onClick={onEnter}>Launch Control Room <span>→</span></button>
               <button className="secondary-btn" onClick={() => scrollTo('technology')}>Explore Technology</button>
+              <button className="secondary-btn" onClick={()=>showFilm(true)}>▶ Watch intro</button>
             </div>
             <div className="hero-proof">
               <div><strong>10</strong><span>Mining sectors</span></div>
@@ -322,17 +331,19 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
     ...groups.flatMap(group => group.items.map(([label]) => ({ label, open: () => navigate(label) })))
   ].filter(item => item.label.toLowerCase().includes(term)).slice(0, 6);
   const renderPage = () => {
+    const s=sectors.find(row=>row.sector_id===targetSector);
+    if (['Sector Analysis','Risk Analysis','Evidence Explorer'].includes(selectedModule))
+      return <Investigation key={targetSector+selectedModule} s={s} evidence={selectedModule==='Evidence Explorer'} go={navigate}/>;
+    if (['Mine Control Room','3D Mine Digital Twin'].includes(selectedModule))
+      return <MineWorkspace twin={selectedModule==='3D Mine Digital Twin'} sectors={sectors} id={targetSector} select={setTargetSector} go={navigate} alerts={alertsReady?activeAlerts:null} refresh={refreshTelemetry}/>;
+
     if (selectedModule === 'Executive Overview') return <CommandCenter alertsReady={alertsReady} sectors={sectors} activeAlerts={activeAlerts} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
-    if (selectedModule === 'Mine Control Room') return <MineControlRoom sectors={sectors} activeAlerts={activeAlerts} connected={connected} onRefresh={refreshTelemetry} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
     if (selectedModule === 'Sector Intelligence') return <SectorIntelligence sectorId={targetSector} sectors={sectors} onSelectSector={setTargetSector} />;
-    if (selectedModule === 'Sector Analysis') return <SectorAnalysis initialSector={targetSector} sectors={sectors} />;
-    if (selectedModule === '3D Mine Digital Twin') return <MineDigitalTwin sectors={sectors} selectedSector={targetSector} onSelectSector={setTargetSector} onOpenAnalysis={(id) => navigate('Sector Intelligence', id)} />;
     if (selectedModule === 'Scenario Simulator') return <HazardSimulator soundEnabled={true} />;
     if (selectedModule === 'Geological Materials') return <VisionYolo />;
     if (selectedModule === 'Adaptive ML & TTA') return <AdaptiveML />;
     if (selectedModule === 'Alert Centre') return <EmergencyTARP sectors={sectors} activeAlerts={activeAlerts} onRefreshAlerts={refreshTelemetry} onNavigateToModule={setSelectedModule} />;
     if (selectedModule === 'Worker Safety & Risk Zones') return <WorkerSafety />;
-    if (selectedModule === 'Risk Analysis') return <SectorAnalysis initialSector={targetSector} sectors={sectors} />;
     return <EnterprisePages page={selectedModule} sectors={sectors} onNavigate={navigate} />;
   };
   return (

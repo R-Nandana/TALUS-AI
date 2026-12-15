@@ -27,3 +27,13 @@ def control_room():
 @app.get("/favicon.svg")
 def favicon():
     return FileResponse(dist / "favicon.svg")
+
+
+@app.get("/classifier.json")
+def classifier():
+    return FileResponse(dist / "classifier.json")
+
+
+@app.get("/talus.mp4")
+def introduction():
+    return FileResponse(dist / "talus.mp4", media_type="video/mp4")
