@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './services/api';
+import MineAtlas from './components/MineAtlas';
+import './mission.css';
 import CommandCenter from './components/CommandCenter';
 import MineControlRoom from './components/MineControlRoom';
 import MineDigitalTwin from './components/MineDigitalTwin';
@@ -15,7 +17,7 @@ import EnterprisePages from './components/EnterprisePages';
 import {
   Activity, AlertTriangle, BarChart3, Bell, Box, ChevronDown, CircleUserRound,
   Database, FileText, Gauge, HelpCircle, Layers3, Menu, Mountain, Search,
-  Settings, ShieldCheck, Sun, BrainCircuit
+  Settings, ShieldCheck, Home, BrainCircuit
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { AlertRecord, SectorRecord } from './types';
@@ -53,6 +55,7 @@ function Application() {
   const [collapsed, setCollapsed] = useState(false);
   const [targetSector, setTargetSector] = useState("S4");
   const [sectors, setSectors] = useState<SectorRecord[]>([]);
+  const [alertsReady, setAlertsReady] = useState(false);
   const [activeAlerts, setActiveAlerts] = useState<AlertRecord[]>([]);
   const [workersDanger, setWorkersDanger] = useState([]);
   const [connected, setConnected] = useState(false);
@@ -79,6 +82,7 @@ function Application() {
         setSectors(overviewRes.value.sectors || []);
       }
 
+      setAlertsReady(alertsRes.status === 'fulfilled' && Array.isArray(alertsRes.value.alerts));
       if (alertsRes.status === 'fulfilled') {
         setActiveAlerts(alertsRes.value.alerts || []);
       }
@@ -151,6 +155,7 @@ function Application() {
           setSelectedModule={setSelectedModule}
           sectors={sectors}
           activeAlerts={activeAlerts}
+          alertsReady={alertsReady}
           connected={connected}
           highestAlertLevel={highestAlertLevel}
           targetSector={targetSector}
@@ -189,8 +194,8 @@ function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => v
           <div className="hero-grid" />
           <div className="hero-copy">
             <span className="eyebrow"><span className="status-dot" /> SYNTHETIC DEMONSTRATION PLATFORM</span>
-            <h1>Intelligence<br />beneath the surface.</h1>
-            <p>Physics-informed artificial intelligence for open-pit mine slope stability assessment, explainable risk intelligence, and evidence-grounded engineering decision support.</p>
+            <h1>Read the risks<br /><em>beneath the surface.</em></h1>
+            <p>Explore open-pit slopes in 3D, compare stability estimates with AI predictions, and trace each result back to the data.</p>
             <div className="hero-actions">
               <button className="primary-btn" onClick={onEnter}>Launch Control Room <span>→</span></button>
               <button className="secondary-btn" onClick={() => scrollTo('technology')}>Explore Technology</button>
@@ -204,10 +209,7 @@ function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => v
           <div className="hero-visual">
             <div className="terrain-card">
               <div className="terrain-head"><span>SCHEMATIC DIGITAL TWIN</span><span><span className="status-dot" /> HISTORICAL / SYNTHETIC</span></div>
-              <div className="terrain">
-                {[65, 56, 47, 38, 29].map((w, i) => <div key={w} className={`bench bench-${i}`} style={{ '--w': `${w}%` } as React.CSSProperties} />)}
-                {['S1','S2','S3','S4','S5','S6'].map((sector, i) => <span key={sector} className={`sector-pin pin-${i}`}>{sector}</span>)}
-              </div>
+              <MineAtlas />
               <div className="terrain-footer"><span>RADIAL TERRACE VIEW</span><span>NOT A SURVEYED MODEL</span></div>
             </div>
           </div>
@@ -287,7 +289,7 @@ function AuthModal({ onClose, onDemo }: { onClose: () => void; onDemo: () => voi
   );
 }
 
-function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelectedModule, sectors, activeAlerts, connected, highestAlertLevel, targetSector, setTargetSector, refreshTelemetry, handleRunDemo }: {
+function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule, setSelectedModule, sectors, activeAlerts, connected, highestAlertLevel, targetSector, setTargetSector, refreshTelemetry, handleRunDemo }: {
   collapsed: boolean;
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
   selectedModule: string;
@@ -295,6 +297,7 @@ function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelected
   sectors: SectorRecord[];
   activeAlerts: AlertRecord[];
   connected: boolean;
+  alertsReady: boolean;
   highestAlertLevel: number;
   targetSector: string;
   setTargetSector: React.Dispatch<React.SetStateAction<string>>;
@@ -312,8 +315,14 @@ function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelected
     if (sector) setTargetSector(sector);
     setSelectedModule(name);
   };
+  const [query, setQuery] = useState('');
+  const term = query.trim().toLowerCase();
+  const matches = [
+    ...sectors.map(s => ({ label: s.sector_id, open: () => navigate('Sector Intelligence', s.sector_id) })),
+    ...groups.flatMap(group => group.items.map(([label]) => ({ label, open: () => navigate(label) })))
+  ].filter(item => item.label.toLowerCase().includes(term)).slice(0, 6);
   const renderPage = () => {
-    if (selectedModule === 'Executive Overview') return <CommandCenter sectors={sectors} activeAlerts={activeAlerts} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
+    if (selectedModule === 'Executive Overview') return <CommandCenter alertsReady={alertsReady} sectors={sectors} activeAlerts={activeAlerts} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
     if (selectedModule === 'Mine Control Room') return <MineControlRoom sectors={sectors} activeAlerts={activeAlerts} connected={connected} onRefresh={refreshTelemetry} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
     if (selectedModule === 'Sector Intelligence') return <SectorIntelligence sectorId={targetSector} sectors={sectors} onSelectSector={setTargetSector} />;
     if (selectedModule === 'Sector Analysis') return <SectorAnalysis initialSector={targetSector} sectors={sectors} />;
@@ -336,7 +345,7 @@ function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelected
             <div className="nav-group" key={group.title}>
               {!collapsed && <span>{group.title}</span>}
               {group.items.map(([name, Icon]) => (
-                <button key={name} className={selectedModule === name ? 'active' : ''} title={collapsed ? name : undefined} onClick={() => navigate(name)}>
+                <button key={name} className={selectedModule === name ? 'active' : ''} aria-label={name} title={name} onClick={() => navigate(name)}>
                   <Icon size={17} /><span>{name}</span>
                 </button>
               ))}
@@ -349,15 +358,51 @@ function ApplicationShell({ collapsed, setCollapsed, selectedModule, setSelected
         <header className="topbar">
           <div className="breadcrumb"><span>TALUS</span><span>/</span><strong>{selectedModule}</strong></div>
           <div className="top-actions">
-            <div className="global-search"><Search size={15} /><input placeholder="Search sectors, evidence…" /></div>
-            <div className="sector-select"><Layers3 size={15} /><select value={targetSector} onChange={(e) => setTargetSector(e.target.value)}>{sectors.map(s => <option key={s.sector_id}>{s.sector_id}</option>)}</select></div>
+            <div className="global-search" onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setQuery('');
+            }} onKeyDown={event => {
+              if (event.key === 'Escape') setQuery('');
+            }}>
+              <Search size={15} />
+              <input aria-label="Find sector or page" placeholder="Find sector or page…" value={query}
+                onChange={event => setQuery(event.target.value)}
+                onKeyDown={event => {
+                  if (term && event.key === 'Enter' && matches.length) {
+                    matches[0].open();
+                    setQuery('');
+                  }
+                }} />
+              {term && <div className="match-list">
+                {!matches.length && <p>No sectors or pages found</p>}
+                {matches.map(item => <button key={item.label} onClick={() => {
+                  item.open();
+                  setQuery('');
+                }}>{item.label}</button>)}
+              </div>}
+            </div>
+            <div className="sector-select"><Layers3 size={15} /><select aria-label="Selected sector" value={targetSector} onChange={(e) => setTargetSector(e.target.value)}>{sectors.map(s => <option key={s.sector_id}>{s.sector_id}</option>)}</select></div>
             <div className={`health ${connected ? '' : 'offline'}`}><span className="status-dot" />{connected ? 'System healthy' : 'Backend unavailable'}</div>
-            <button className="icon-btn"><Sun size={17} /></button>
-            <button className="icon-btn"><Bell size={17} />{activeAlerts.length > 0 && <span className="notification-dot">{activeAlerts.length}</span>}</button>
-            <button className="profile-btn"><CircleUserRound size={18} /><span>Demo</span><ChevronDown size={14} /></button>
+            <a className="icon-btn" href="/" aria-label="TALUS home"><Home size={17} /></a>
+            <button className="icon-btn" aria-label="Alert Centre" onClick={() => navigate('Alert Centre')}><Bell size={17} />{alertsReady && activeAlerts.length > 0 && <span className="notification-dot">{activeAlerts.length}</span>}</button>
+            <button className="profile-btn" onClick={() => navigate('Settings')}><CircleUserRound size={18} /><span>Demo</span><ChevronDown size={14} /></button>
           </div>
         </header>
         <main className="app-content mx-auto w-full">
+          {selectedModule === 'Executive Overview' && (
+            <section className="mission-strip">
+              <div>
+                <span className="eyebrow">MINE OPERATIONS / SYNTHETIC DATA</span>
+                <h1>Explore the open pit</h1>
+                <p>Select a sector in the 3D model to inspect its slope and review the evidence behind its risk score.</p>
+                <div className="mission-links">
+                  <button className="primary-btn" onClick={() => navigate('3D Mine Digital Twin')}>Open 3D mine →</button>
+                  <button className="secondary-btn" onClick={() => navigate('Evidence Explorer')}>View evidence</button>
+                  <button className="secondary-btn" onClick={() => navigate('Scenario Simulator')}>Simulate changes</button>
+                </div>
+              </div>
+              <MineAtlas />
+            </section>
+          )}
           {renderPage()}
           <footer className="app-footer">TALUS academic prototype · Synthetic telemetry · Qualified human review required</footer>
         </main>
