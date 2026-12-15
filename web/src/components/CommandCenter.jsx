@@ -26,7 +26,7 @@ function formatTime(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
 }
 
-export default function CommandCenter({ sectors = [], activeAlerts = [], onNavigateToSector }) {
+export default function CommandCenter({ alertsReady = false, sectors = [], activeAlerts = [], onNavigateToSector }) {
   const [modelInfo, setModelInfo] = useState(null);
   const [modelError, setModelError] = useState('');
 
@@ -74,12 +74,12 @@ export default function CommandCenter({ sectors = [], activeAlerts = [], onNavig
       </section>
 
       <section className="command-metrics" aria-label="Mine overview metrics">
-        <Metric icon={Mountain} label="Sectors" value={sectors.length} detail="Backend overview" />
+        <Metric icon={Mountain} label="Sectors" value={sectors.length || '—'} detail="Backend overview" />
         <Metric icon={Gauge} label="Mean Factor of Safety" value={averageFos === null ? '—' : averageFos.toFixed(2)} detail={fosValues.length ? `${fosValues.length} reported values` : 'No values available'} />
-        <Metric icon={ShieldCheck} label="Low risk" value={counts.Low} color={RISK_COLORS.Low} detail="Model classification" />
-        <Metric icon={Activity} label="Moderate risk" value={counts.Moderate} color={RISK_COLORS.Moderate} detail="Model classification" />
-        <Metric icon={AlertTriangle} label="High / Critical" value={counts.High + counts.Critical} color={RISK_COLORS.Critical} detail={`${counts.High} high · ${counts.Critical} critical`} />
-        <Metric icon={AlertTriangle} label="Active alerts" value={activeAlerts.length} color={activeAlerts.length ? RISK_COLORS.High : RISK_COLORS.Low} detail="Persisted backend alerts" />
+        <Metric icon={ShieldCheck} label="Low risk" value={riskTotal ? counts.Low : '—'} color={RISK_COLORS.Low} detail="Model classification" />
+        <Metric icon={Activity} label="Moderate risk" value={riskTotal ? counts.Moderate : '—'} color={RISK_COLORS.Moderate} detail="Model classification" />
+        <Metric icon={AlertTriangle} label="High / Critical" value={riskTotal ? counts.High + counts.Critical : '—'} color={RISK_COLORS.Critical} detail={riskTotal ? `${counts.High} high · ${counts.Critical} critical` : 'No classifications'} />
+        <Metric icon={AlertTriangle} label="Active alerts" value={alertsReady ? activeAlerts.length : '—'} color={activeAlerts.length ? RISK_COLORS.High : RISK_COLORS.Low} detail="Persisted backend alerts" />
       </section>
 
       <section className="command-model-strip">
@@ -131,13 +131,13 @@ export default function CommandCenter({ sectors = [], activeAlerts = [], onNavig
         <article className="command-card distribution-card">
           <div className="command-card-heading">
             <div><span className="command-label">CLASSIFICATION</span><h2>Risk distribution</h2></div>
-            <span className="small-muted">{riskTotal} classified</span>
+            <span className="small-muted">{riskTotal ? riskTotal + ' classified' : 'No classifications'}</span>
           </div>
           {RISK_LEVELS.map((level) => {
             const percentage = riskTotal ? (counts[level] / riskTotal) * 100 : 0;
             return (
               <div className="risk-distribution-row" key={level}>
-                <div className="risk-distribution-label"><span><i style={{ background: RISK_COLORS[level] }} />{level}</span><strong>{counts[level]}</strong></div>
+                <div className="risk-distribution-label"><span><i style={{ background: RISK_COLORS[level] }} />{level}</span><strong>{riskTotal ? counts[level] : '—'}</strong></div>
                 <div className="risk-track"><span style={{ width: `${percentage}%`, background: RISK_COLORS[level] }} /></div>
               </div>
             );
@@ -192,14 +192,15 @@ export default function CommandCenter({ sectors = [], activeAlerts = [], onNavig
           </article>
 
           <article className="command-card alerts-card">
-            <div className="command-card-heading"><div><span className="command-label">ALERT CENTRE</span><h2>Active alerts</h2></div><strong className="alert-count">{activeAlerts.length}</strong></div>
-            {activeAlerts.slice(0, 4).map((alert) => (
+            <div className="command-card-heading"><div><span className="command-label">ALERT CENTRE</span><h2>Active alerts</h2></div><strong className="alert-count">{alertsReady ? activeAlerts.length : '—'}</strong></div>
+            {alertsReady && activeAlerts.slice(0, 4).map((alert) => (
               <div className="alert-row" key={alert.id}>
                 <span className="alert-level">L{alert.level}</span>
                 <div><strong>{alert.sector || alert.sector_id || 'Sector unavailable'}</strong><p>{alert.reason}</p><small>{formatTime(alert.created_at)}</small></div>
               </div>
             ))}
-            {!activeAlerts.length && <p className="no-records">No active alerts returned by the backend.</p>}
+            {!alertsReady && <p className="no-records">Alert data unavailable.</p>}
+            {alertsReady && !activeAlerts.length && <p className="no-records">No active alerts returned by the backend.</p>}
           </article>
         </div>
       </section>
