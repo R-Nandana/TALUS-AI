@@ -5,12 +5,15 @@
 
 export const API_BASE_URL = import.meta.env.VITE_TALUS_API_URL || 'http://127.0.0.1:8000';
 
+let accessToken = null;
+
 async function fetchJson(endpoint, options = {}) {
   try {
     const res = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers: {
         'Accept': 'application/json',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         ...(options.headers || {})
       }
     });
@@ -33,12 +36,16 @@ async function fetchJson(endpoint, options = {}) {
 }
 
 export const api = {
-  login: (username, password) =>
-    fetchJson('/auth/login', {
+  login: async (username, password) => {
+    accessToken = null;
+    const result = await fetchJson('/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
-    }),
+    });
+    accessToken = result.access_token;
+    return result;
+  },
   // System & Meta
   getHealth: () => fetchJson('/health'),
   getSystemHealthDetail: () => fetchJson('/system/health-detail'),
