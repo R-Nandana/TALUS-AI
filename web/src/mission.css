@@ -1,0 +1,83 @@
+.landing, .app-shell, .modal-backdrop {
+  --cyan: #b4baff;
+  --line: #b7bbff24;
+  --sidebar: #0c1022;
+  background: radial-gradient(ellipse at 48% 0, #201e50, #0a0f1d 75%) fixed;
+}
+.modal-backdrop { background: #06091acc; }
+.landing-nav, .topbar { background: #0a0f1de6; }
+.brand-mark, .nav-group button.active {
+  color: #d3d6ff;
+  background: #6366f133;
+  border-color: #969aff55;
+}
+.eyebrow { color: #b8bcff; }
+.primary-btn { background: #5855dc; color: white; }
+.primary-btn:hover { background: #4845c7; }
+.secondary-btn:hover, .match-list button:hover { background: #6466ee44; }
+.hero-copy h1, .mission-strip h1 {
+  text-transform: none;
+  font-size: clamp(3rem, 5.3vw, 6rem);
+  letter-spacing: -.055em;
+  line-height: 1.04;
+  font-weight: 750;
+}
+.hero-copy em { font-style: normal; color: #ffaf80; }
+.terrain-card, .mission-strip {
+  background: radial-gradient(ellipse at 78% 48%, #ad483844, transparent 52%),
+    linear-gradient(120deg, #171c3c, #302453);
+  border: 1px solid #c7caff30;
+  border-radius: 20px;
+}
+.mine-atlas { display: block; width: 100%; height: 336px; }
+.mission-strip {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: center;
+  padding: clamp(18px, 2.4vw, 40px);
+  margin-bottom: 24px;
+}
+.mission-strip .mine-atlas { height: auto; max-height: 232px; }
+.mission-strip h1 { font-size: clamp(2rem, 3.4vw, 4rem); margin: 14px 0; }
+.mission-strip p { max-width: 54ch; color: #c8cde3; line-height: 1.6; font-size: .94rem; }
+.mission-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; font-size: .8rem; }
+.command-metric, .command-card, .command-model-strip, .feature-grid article, .auth-modal {
+  border-radius: 16px;
+  background: #181e38b8;
+  border: 1px solid #ffffff1c;
+}
+.auth-modal { background: #151932; }
+.global-search { position: relative; }
+.match-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  padding: 6px;
+  background: #151932;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.match-list button, .match-list p {
+  display: block;
+  padding: 10px;
+  text-align: left;
+  width: 100%;
+  font-size: .85rem;
+  border-radius: 8px;
+}
+@media (max-width: 1100px) {
+  .hero-visual { display: grid; padding: 0 6vw 36px; }
+  .terrain-card { width: min(88vw, 560px); height: auto; }
+  .terrain-card .mine-atlas { height: auto; }
+  .hero-copy { padding-bottom: 32px; }
+  .mission-strip { grid-template-columns: 1fr; }
+  .mission-strip .mine-atlas { grid-row: 1; max-height: 160px; margin-bottom: 12px; }
+}
+@media (max-width: 760px) {
+  .landing-actions .text-btn { display: block; padding: 6px; }
+  .landing-actions .primary-btn { padding: 9px; }
+  .landing-actions { gap: 4px; font-size: .8rem; }
+  .mission-links button { width: 100%; }
+  .hero-actions, .hero-proof { flex-wrap: wrap; }
+}

@@ -88,9 +88,20 @@ export default function HazardSimulator({ soundEnabled = true }) {
     camera.position.set(34, 22, 38);
     camera.lookAt(0, 6, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('webgl2', {antialias:true});
+    const renderer = context ? new THREE.WebGLRenderer({canvas,context}) : null;
+    if (!renderer) {
+      canvas.width=width;
+      canvas.height=height;
+      canvas.setAttribute('aria-label','Schematic cross-section · simulated readings');
+      containerRef.current.replaceChildren(canvas);
+    }
+    if (renderer) {
     renderer.setSize(width, height);
     containerRef.current.replaceChildren(renderer.domElement);
+    }
+    const pen = renderer ? null : canvas.getContext('2d');
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.7);
     scene.add(ambient);
@@ -191,20 +202,34 @@ export default function HazardSimulator({ soundEnabled = true }) {
           setHudMetric(`💧 Pore Water Pressure: ${pp} kPa | Liquefaction Index Ru: ${(pp / 300).toFixed(2)}`);
           waterPlane.position.y = 1.8 + Math.sin(simTime) * 1.2;
         } else {
-          setHudMetric(`✅ Benchmark FoS: 1.82 (Nominal Mining Operations)`);
+          setHudMetric(`✅ Benchmark FoS: 1.42 (Nominal Mining Operations)`);
         }
 
         camera.position.x = 36 * Math.cos(simTime * 0.12);
         camera.position.z = 36 * Math.sin(simTime * 0.12);
         camera.lookAt(0, 6, 0);
       }
-      renderer.render(scene, camera);
+      if (renderer) renderer.render(scene, camera);
+      else if(pen){
+        pen.fillStyle='#111835';
+        pen.fillRect(0,0,width,height);
+        for(let i=0;i<8;i++){
+          pen.fillStyle=i%2?'#a75b43':'#df895a';
+          pen.fillRect(0,165+i*26,width*(.23+i*.095),26);
+        }
+        if(['rainfall','groundwater'].includes(scenKey)){
+          pen.fillStyle='#328fcdaa';
+          pen.fillRect(0,365-Math.min(130,simTimeRef.current*12),width,200);
+        }
+        pen.fillStyle='white';
+        pen.fillText('2D cross-section / simulated',16,144);
+      }
     };
     animate();
 
     return () => {
       cancelAnimationFrame(animId);
-      renderer.dispose();
+      renderer?.dispose();
       if (audioCtxRef.current) {
         audioCtxRef.current.close().catch(() => {});
         audioCtxRef.current = null;
@@ -221,7 +246,7 @@ export default function HazardSimulator({ soundEnabled = true }) {
           🌪 3D Hazard Simulator & Dedicated Mining Environments
         </h1>
         <p style={{ color: '#94a3b8', fontSize: '0.86rem', marginTop: '4px' }}>
-          Real-time photorealistic mining failure modes with dynamic water depth %, blast wave frequency & procedural sound.
+          Illustrative scenarios with simulated readings. Values are scripted for demonstration.
         </p>
       </div>
 
@@ -232,7 +257,7 @@ export default function HazardSimulator({ soundEnabled = true }) {
         </label>
         <select
           value={chosenLabel}
-          onChange={(e) => setChosenLabel(e.target.value)}
+          onChange={(e) => {simTimeRef.current=0;setIsRunning(true);setChosenLabel(e.target.value)}}
           className="st-select"
         >
           {Object.keys(SCEN_MAP).map(k => (
@@ -414,7 +439,7 @@ export default function HazardSimulator({ soundEnabled = true }) {
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.6)'
         }}>
           <b style={{ color: '#00f2fe' }}>{chosenLabel}</b><br />
-          Simulation Status: <span style={{ color: '#00e676' }}>ACTIVE (REAL-TIME AUDIO & VIBRATION)</span><br />
+          Simulation Status: <span style={{ color: '#00e676' }}>{isRunning?'SIMULATED':'PAUSED'}</span><br />
           Current Factor of Safety: <span style={{ color: '#ff1744', fontWeight: 'bold' }}>{fosDisplay}</span><br />
           <span style={{ color: '#ffab00', fontWeight: 'bold' }}>{hudMetric}</span>
         </div>

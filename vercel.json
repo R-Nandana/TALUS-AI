@@ -1,0 +1,17 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --prefix web",
+  "buildCommand": "VITE_TALUS_API_URL=/api npm run build --prefix web",
+  "outputDirectory": "web/dist",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{backend/**,models/**,data/processed/**}",
+      "excludeFiles": "{web/**,data/raw/**,notebooks/**,results/**,frontend/**,TALUS/**,yolov8n.pt}"
+    }
+  },
+  "rewrites": [
+    {"source": "/api/(.*)", "destination": "/api/index"},
+    {"source": "/app", "destination": "/index.html"},
+    {"source": "/app/(.*)", "destination": "/index.html"}
+  ]
+}

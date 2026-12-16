@@ -1,0 +1,22 @@
+.landing .hero{background:radial-gradient(ellipse at 75% 48%,#40357388,transparent 57%),linear-gradient(125deg,#080e1f,#151630)}
+.landing .hero-grid{opacity:.38}
+.talusScene{position:relative;z-index:2;min-width:0;padding:0 2vw 30px 0;text-align:center;background:radial-gradient(ellipse at 50% 48%,#fc86452e,transparent 55%)}
+.talusScene canvas{display:block;width:100%;aspect-ratio:6/5;height:auto}
+.scanCaption{font:11px monospace;letter-spacing:.19em;color:#c4c6ee}
+.scanControls{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.scanControls button{border:1px solid #bcbefa55;background:#11162dcc;color:white;border-radius:30px;display:flex;align-items:center;gap:9px;padding:12px 16px;font-size:14px}
+.scanControls button:hover,.scanControls button[aria-pressed=true]{background:#373566;border-color:#a5f3fc}
+@media(prefers-reduced-motion:no-preference){
+ .landing .hero-copy>*{animation:riseIn .85s ease both}
+ .landing .hero-copy h1{animation-delay:.12s}
+ .landing .hero-copy p{animation-delay:.22s}
+ .landing .hero-actions{animation-delay:.32s}
+ .talusScene{animation:riseIn 1.2s ease both}
+ @keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+}
+@media(max-width:900px){
+ .landing .hero{grid-template-columns:100%;min-height:0}
+ .landing .hero .talusScene{grid-row:1;padding:0 0 16px}
+ .talusScene canvas{width:min(100%,430px);margin:auto}
+ .landing .hero-copy{padding-top:18px}
+}
