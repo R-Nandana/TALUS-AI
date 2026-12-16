@@ -90,7 +90,16 @@ export default function MineWorkspace({twin,sectors,id,select,go,alerts,refresh}
 }
 
 import {quarry} from './quarry'
-function Terrain({rows,select,id}){
+export function Terrain({rows,select,id,rain=0}){
+ const fall=useRef(null)
+ const [running,setRunning]=useState(false)
+ useEffect(()=>{if(running){const timer=setTimeout(()=>setRunning(false),8000);return ()=>clearTimeout(timer)}},[running])
+ function release(){
+  const angle=2*Math.PI*(rows.findIndex(x=>x.sector_id===id)+.5)/rows.length
+  view.current=[angle+Math.PI,1.06,910]
+  fall.current={angle,start:performance.now()/1000}
+  setRunning(true)
+ }
  const canvas=useRef(null),pins=useRef([]),drag=useRef(null),view=useRef([-.65,.87,1080])
  const [fallback,fail]=useState(false),[show,toggle]=useState(true)
  useEffect(()=>{
@@ -103,7 +112,7 @@ function Terrain({rows,select,id}){
    if(t-last<32&&!drag.current)return
    last=t
    const [a,b,d]=view.current
-   scene.draw(a,b,d*Math.max(1,1.15*c.clientHeight/(c.clientWidth||1)),t/1000)
+   scene.draw(a,b,d*Math.max(1,1.15*c.clientHeight/(c.clientWidth||1)),t/1000,-48,fall.current)
    pins.current.forEach((el,i)=>{
     if(!el)return
     const [x,y]=scene.pin(i,rows.length)
@@ -119,14 +128,16 @@ function Terrain({rows,select,id}){
  <button onClick={()=>zoom(.8)}>Zoom +</button><button onClick={()=>zoom(1.25)}>Zoom −</button>
  <button onClick={()=>view.current=[-.65,1.56,1040]}>Overhead</button>
  <button onClick={()=>view.current=[-.65,.87,1080]}>Reset</button>
- <button onClick={()=>toggle(!show)}>{show?'Hide':'Show'} sectors</button></div>
+ <button onClick={()=>toggle(!show)}>{show?'Hide':'Show'} sectors</button>
+ <button disabled={running} onClick={release}>{running?'Illustrative rockfall · '+id:'Simulate rockfall'}</button></div>
  <div style={{position:'relative',overflow:'hidden',borderRadius:14,height:'clamp(340px,55vh,620px)'}}>
  <canvas ref={canvas} style={{width:'100%',height:'100%',touchAction:'none',cursor:'grab'}} aria-label="Illustrative open pit. Drag to orbit." tabIndex={0}
  onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')view.current[0]+=e.key==='ArrowLeft'?-.12:.12}}
  onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drag.current=[e.clientX,e.clientY,...view.current]}}
  onLostPointerCapture={()=>drag.current=null}
  onPointerMove={e=>{if(drag.current){const [x,y,a,b]=drag.current;view.current[0]=a+(e.clientX-x)*.007;view.current[1]=clamp(b+(e.clientY-y)*.006,.19,1.56)}}}/>
+ {rain>0&&<div className="rainFX" style={{opacity:Math.min(.8,rain/100)}}/>}
  {rows.map((s,i)=><button key={s.sector_id} ref={el=>pins.current[i]=el} onClick={()=>select(s.sector_id)} title={s.ml_risk_label}
- style={{display:show?'block':'none',position:'absolute',transform:'translate(-50%,-50%)',border:'2px solid '+(colors[s.ml_risk_label]||'#fff'),background:'#111927ed',color:'white',padding:'5px 8px',boxShadow:id===s.sector_id?'0 0 0 3px white':'0 4px 8px #0007'}}>{s.sector_id}</button>)}</div>
- <p>Drag to orbit · Select a sector for readings. Simulated terrain and marker locations, without surveyed coordinates.</p></div>
+ style={{display:show&&!running?'block':'none',position:'absolute',transform:'translate(-50%,-50%)',border:'2px solid '+(colors[s.ml_risk_label]||'#fff'),background:'#111927ed',color:'white',padding:'5px 8px',boxShadow:id===s.sector_id?'0 0 0 3px white':'0 4px 8px #0007'}}>{s.sector_id}</button>)}</div>
+ <p>Drag to orbit · Select a sector for readings. Illustrative terrain and rockfall paths only. No surveyed locations or runout predictions.</p></div>
 }

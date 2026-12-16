@@ -76,7 +76,27 @@ export default function MineIntro(){
     c.fillStyle='rgba(187,210,255,'+(.34+.25*sin(t+i))+')'
     c.fillRect((i*439.37+t*1.8)%720,(i*i*93.7)%600,1.8,1.8)
    }
-   c.translate(360,295)
+   // Distant ridges rise into the first sweep. Keep reduced-motion mode fully assembled.
+   const reveal=paused?1:Math.min(1,t/2.4)
+   for(let k=0;k<3;k++){
+    c.beginPath();c.moveTo(0,380)
+    for(let x=0;x<=720;x+=3){
+     const u=x+12*k+pan*20*(k+1)
+     const height=92+50*cos(u*.013)+30*cos(.033*u+k)+13*sin(.081*u)+7*sin(.32*u)
+     c.lineTo(x,300-reveal*(height+60-34*k))
+    }
+    c.lineTo(720,380);c.closePath()
+    const shade=c.createLinearGradient(0,50,0,380)
+    shade.addColorStop(0,['#e49c65','#9b754d','#425653'][k]);shade.addColorStop(1,'#11191a00')
+    c.fillStyle=shade;c.fill()
+   }
+   for(let j=1;j<44;j++){
+    const y=(t*(35+j%12)+j*117)%410
+    c.fillStyle='rgba(255,186,103,'+(.55*sin(y/410*Math.PI))+')'
+    c.fillRect(j*73%720+sin(t+j)*4,y,1+j%3,2+j%3)
+   }
+   c.translate(360,320)
+   c.globalAlpha=.12+.88*reveal
    function project([x,z,y]){
     const u=x*cos(yaw)-z*sin(yaw),v=x*sin(yaw)+z*cos(yaw)
     return [u,v*sin(pitch)+y*cos(pitch)]
@@ -86,7 +106,7 @@ export default function MineIntro(){
    }
    for(let j=0;j<3;j++){
     c.beginPath();c.ellipse(0,0,309+j*17,188+j*13,-.18,0,tau)
-    c.strokeStyle='#b3caff33';c.lineWidth=1;c.setLineDash(j===1?[2,9]:[]);c.stroke()
+    c.strokeStyle='#98c7c033';c.lineWidth=1;c.setLineDash(j===1?[2,9]:[]);c.stroke()
    }
    c.setLineDash([])
    const mesh=rings.map(r=>r.map(project))
@@ -94,7 +114,7 @@ export default function MineIntro(){
    const sweep=(t%6)/6*60-6
    mesh.forEach((r,i)=>{
     const pulse=Math.max(0,1-Math.abs(sweep-i)/5)
-    line(r,i%4===3?'#ffb681':i<16?'#ff945caf':'#98baff80',i%4===3?1.7:.85)
+    line(r,i%4===3?'#ffb681':i<16?'#ff945caf':'#76cbb780',i%4===3?1.7:.85)
     if(pulse)line(r,'rgba(142,255,249,'+pulse+')',2.4)
    })
    for(let i=0;i<10;i++){

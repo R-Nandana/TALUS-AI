@@ -1,0 +1,25 @@
+body .landing,body .app-shell{--sidebar:#101616;--cyan:#7ee0cb;--line:#a2c4ba30;background:#0b1011;color:#edf3ef}
+body .landing-nav,body .app-shell .topbar,body .app-shell .app-sidebar{background:#101617}
+body .landing .hero{background:radial-gradient(ellipse at 72% 46%,#37332a,transparent 54%),linear-gradient(120deg,#080d0e,#11191a)}
+body .brand-mark,body .nav-group button.active,body .app-shell .collapse-btn{background:#203530;color:#89ead0;border-color:#45776b}
+body .landing .primary-btn,body .app-shell .primary-btn,body .pit button:hover{background:#ffb552;color:#181410}
+body .landing .hero-copy em{color:#ffb552}
+body .eyebrow,body .scanCaption{color:#7addca}
+body .app-shell .mx-card,body .mx-result,body .mx-stats>div,body .mission-strip,body .scanControls button{background:#151d1f;border:1px solid #304043;border-radius:12px}
+body .mx button,body .mx select,body .mx input:not([type=range]){color:#e3edea;background:#202b2d;border-color:#394847}
+body .mx p{color:#afbfbe}
+.pitHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pitGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(288px,29%);gap:14px}
+.pit .mx-card{padding:15px}
+.pit button{padding:9px 10px}
+.pit aside strong{float:right;color:#ffbc61}
+.pit aside h2{color:#ffd08d}
+.pit hr{margin:20px 0;border-color:#ffffff20}
+.pit input[type=range]{display:block;width:100%;accent-color:#62d6ba;margin:10px 0 16px}
+.pit .replay{margin-top:12px}
+.pit .replay svg{display:block;margin:12px 0 0}
+.widePit{position:fixed;inset:0;z-index:120;background:#0b1011;overflow:auto;padding:20px}
+.rainFX{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(transparent 65%,#bdeaff 66%,transparent 100%),linear-gradient(transparent 77%,#fff 78%,transparent 100%);background-size:1px 52px,1px 78px;background-repeat:repeat;mask:repeating-linear-gradient(90deg,black 0 1px,transparent 1px 21px);animation:drizzle .45s linear infinite}
+@keyframes drizzle{to{background-position:0 156px,0 156px}}
+@media(max-width:1100px){.pitGrid{grid-template-columns:100%}}
+@media(prefers-reduced-motion:reduce){.rainFX{animation:none}}

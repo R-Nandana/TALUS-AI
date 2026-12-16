@@ -89,8 +89,23 @@ export function quarry(canvas){
   for(const x of [-3,3])for(const z of [-4,3])box(g,0x222326,x,1.7,z,1.6,3.4,3.6);
   return g;
  });
+ // Excavators on the upper haul road
+ const booms=[.053,.169,.235].map(t=>{
+  const g=new T.Group();g.position.copy(road(t));g.lookAt(road(t+.001));scene.add(g)
+  box(g,0x272527,0,1,0,7,2,10)
+  box(g,0xf4a522,0,3,0,7,3,8)
+  box(g,0x243238,-2,6,1,3,4,4)
+  const boom=new T.Group();g.add(boom);boom.position.set(1,4,1)
+  box(boom,0xfdb927,0,4,5,1.6,2,14).rotation.x=-.74
+  box(boom,0xfdb927,0,4,12,1.3,10,1.6).rotation.x=-.36
+  box(boom,0x36312b,0,-1,14,4,3,3)
+  return boom
+ })
+ const debris=new T.InstancedMesh(new T.DodecahedronGeometry(1),new T.MeshLambertMaterial({color:0xff7535,emissive:0x612309}),42)
+ debris.frustumCulled=false;scene.add(debris)
+ const dummy=new T.Object3D()
  return {
-  draw(yaw,pitch,distance,time,focus=-48){
+  draw(yaw,pitch,distance,time,focus=-48,fall=null){
    const w=canvas.clientWidth,h=canvas.clientHeight;
    if(!w||!h)return;
    const pixel=Math.min(1.6,window.devicePixelRatio);
@@ -98,12 +113,25 @@ export function quarry(canvas){
    camera.aspect=w/h;camera.updateProjectionMatrix();
    camera.position.set(distance*cos(pitch)*cos(yaw),focus+distance*sin(pitch),distance*cos(pitch)*sin(yaw));camera.lookAt(0,focus,0);
    trucks.forEach((g,i)=>{const t=.02+(i*.101+time*.0009)%.94;g.position.copy(road(t));g.lookAt(road(t+.0005))});
+   booms.forEach((b,i)=>b.rotation.x=.16*sin(time+i))
+   debris.visible=!!fall && time>=fall.start && time-fall.start<8
+   if(debris.visible){
+    for(let i=0;i<42;i++){
+     const t=max(0,time-fall.start-i*.035),u=min(1,t*t/(22+i*.24))
+     const a=fall.angle+sin(91*i)*(.025+.16*u)
+     const bounce=Math.abs(sin(4*t+i*.1))*15*(1-u)
+     dummy.position.copy(point(a,346-272*u,9-145*u+bounce))
+     dummy.rotation.set(t*4,i+t*2,i);dummy.scale.setScalar(t>0?3+i%5:0)
+     dummy.updateMatrix();debris.setMatrixAt(i,dummy.matrix)
+    }
+    debris.instanceMatrix.needsUpdate=true
+   }
    renderer.render(scene,camera);
   },
   pin(i,n){
    const p=point((i+.5)*tau/n,290,-10).project(camera);
    return [(1+p.x)*50,(1-p.y)*50];
   },
-  dispose(){geometry.dispose();tex.dispose();boxGeometry.dispose();materials.forEach(m=>m.dispose());scene.children.find(o=>o.geometry===geometry)?.material.dispose();renderer.dispose()}
+  dispose(){debris.dispose();debris.geometry.dispose();debris.material.dispose();geometry.dispose();tex.dispose();boxGeometry.dispose();materials.forEach(m=>m.dispose());scene.children.find(o=>o.geometry===geometry)?.material.dispose();renderer.dispose()}
  };
 }

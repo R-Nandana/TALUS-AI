@@ -1,3 +1,5 @@
+import PitRoom from './components/PitRoom';
+import './pit.css';
 import MineIntro from './components/MineIntro';
 import AdvancedAnalytics from './components/AdvancedAnalytics';
 import {role,canWrite} from './services/api';
@@ -156,7 +158,7 @@ function Application() {
   return (
     <>
       {!entered ? (
-        <LandingPage onEnter={() => navigate('/app/executive-overview')} onAuth={() => setShowAuth(true)} />
+        <LandingPage onEnter={() => navigate('/app/mine-control-room')} onAuth={() => setShowAuth(true)} />
       ) : (
         <ApplicationShell
           collapsed={collapsed}
@@ -174,7 +176,7 @@ function Application() {
           handleRunDemo={handleRunDemo}
         />
       )}
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} onDemo={() => { setShowAuth(false); navigate('/app/executive-overview'); }} />}
+      {showAuth && <AuthModal onClose={() => setShowAuth(false)} onDemo={() => { setShowAuth(false); navigate('/app/mine-control-room'); }} />}
       {toastMessage && <div className="toast"><AlertTriangle size={16} />{toastMessage}</div>}
     </>
   );
@@ -195,7 +197,7 @@ function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => v
         </nav>
         <div className="landing-actions">
           <button className="text-btn" onClick={onAuth}>Sign In</button>
-          <button className="primary-btn" onClick={onEnter}>Launch Demo</button>
+          <button className="primary-btn" onClick={onEnter}>Enter mine</button>
         </div>
       </header>
 
@@ -207,7 +209,7 @@ function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => v
             <h1>Read the risks<br /><em>beneath the surface.</em></h1>
             <p>Explore open-pit slopes in 3D, compare stability estimates with AI predictions, and trace each result back to the data.</p>
             <div className="hero-actions">
-              <button className="primary-btn" onClick={onEnter}>Launch Control Room <span>→</span></button>
+              <button className="primary-btn" onClick={onEnter}>Enter mine <span>→</span></button>
               <button className="secondary-btn" onClick={() => scrollTo('technology')}>Explore Technology</button>
 
             </div>
@@ -331,7 +333,8 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
     const s=sectors.find(row=>row.sector_id===targetSector);
     if (['Sector Analysis','Risk Analysis','Evidence Explorer'].includes(selectedModule))
       return <Investigation key={targetSector+selectedModule} s={s} evidence={selectedModule==='Evidence Explorer'} go={navigate}/>;
-    if (['Mine Control Room','3D Mine Digital Twin'].includes(selectedModule))
+    if(selectedModule==='Mine Control Room') return <PitRoom key={targetSector} rows={sectors} id={targetSector} select={setTargetSector} go={navigate} />;
+    if (selectedModule==='3D Mine Digital Twin')
       return <MineWorkspace twin={selectedModule==='3D Mine Digital Twin'} sectors={sectors} id={targetSector} select={setTargetSector} go={navigate} alerts={alertsReady?activeAlerts:null} refresh={refreshTelemetry}/>;
 
     if (selectedModule === 'Executive Overview') return <CommandCenter alertsReady={alertsReady} sectors={sectors} activeAlerts={activeAlerts} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
