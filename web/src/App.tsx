@@ -1,3 +1,6 @@
+import AdvancedAnalytics from './components/AdvancedAnalytics';
+import {role,canWrite} from './services/api';
+import {remember} from './services/demo';
 import MineWorkspace from './components/MineWorkspace';
 import Investigation from './components/Investigation';
 import React, { useState, useEffect } from 'react';
@@ -46,6 +49,7 @@ function moduleFromPath(pathname: string) {
 
 function Application() {
   const location = useLocation();
+  useEffect(()=>{window.scrollTo(0,0)},[location.pathname]);
   const navigate = useNavigate();
   const entered = location.pathname.startsWith('/app');
   const selectedModule = moduleFromPath(location.pathname) || 'Executive Overview';
@@ -127,11 +131,17 @@ function Application() {
 
   const handleRunDemo = async () => {
     try {
+      setTargetSector('S4');
+      if(!canWrite()){
+        remember('drills',{sector:'S4',level:3,reason:'Severe S4 demo'});
+        setSelectedModule('Alert Centre');setToastMessage('S4 drill saved locally. No notification sent.');
+        setTimeout(()=>setToastMessage(''),5000);return;
+      }
       const res = await api.triggerCriticalDemo();
       setToastMessage("Sector S4 escalated to Critical! FoS=" + (res.prediction?.factor_of_safety?.toFixed(2) || "0.78"));
       setTimeout(() => setToastMessage(""), 6000);
       refreshTelemetry();
-      setSelectedModule("Emergency & TARP");
+      setSelectedModule("Alert Centre");
     } catch (e) {
       alert(`Demo failed: ${e.message}`);
     }
@@ -170,9 +180,9 @@ function Application() {
 }
 
 function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => void }) {
-  const [film,showFilm]=useState(()=>!sessionStorage.getItem('talus-watched') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [film,showFilm]=useState(()=>!sessionStorage.getItem('talus-flyover-2') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function closeFilm(){
-    sessionStorage.setItem('talus-watched','yes');
+    sessionStorage.setItem('talus-flyover-2','yes');
     showFilm(false);
   }
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -180,7 +190,7 @@ function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => v
     <div className="landing">
       {film && <div className="film" role="dialog" aria-modal="true" aria-label="TALUS introduction" onKeyDown={e=>{if(e.key==='Escape')closeFilm()}}>
         <button autoFocus onClick={closeFilm}>Skip intro ×</button>
-        <video src="/talus.mp4" aria-label="TALUS flyover of ten synthetic monitoring sectors" autoPlay playsInline muted controls onEnded={closeFilm} onError={closeFilm}/>
+        <video src="/talus.mp4?v=2" aria-label="TALUS flyover of ten synthetic monitoring sectors" autoPlay playsInline muted controls onEnded={closeFilm} onError={closeFilm}/>
       </div>}
       <header className="landing-nav">
         <button className="brand" onClick={() => scrollTo('overview')}><span className="brand-mark"><Mountain size={18} /></span><span>TALUS</span></button>
@@ -331,6 +341,7 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
     ...groups.flatMap(group => group.items.map(([label]) => ({ label, open: () => navigate(label) })))
   ].filter(item => item.label.toLowerCase().includes(term)).slice(0, 6);
   const renderPage = () => {
+    if(selectedModule==='Advanced Analytics') return <AdvancedAnalytics sectors={sectors} go={navigate}/>;
     const s=sectors.find(row=>row.sector_id===targetSector);
     if (['Sector Analysis','Risk Analysis','Evidence Explorer'].includes(selectedModule))
       return <Investigation key={targetSector+selectedModule} s={s} evidence={selectedModule==='Evidence Explorer'} go={navigate}/>;
@@ -342,7 +353,7 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
     if (selectedModule === 'Scenario Simulator') return <HazardSimulator soundEnabled={true} />;
     if (selectedModule === 'Geological Materials') return <VisionYolo />;
     if (selectedModule === 'Adaptive ML & TTA') return <AdaptiveML />;
-    if (selectedModule === 'Alert Centre') return <EmergencyTARP sectors={sectors} activeAlerts={activeAlerts} onRefreshAlerts={refreshTelemetry} onNavigateToModule={setSelectedModule} />;
+    if (selectedModule === 'Alert Centre') return <EmergencyTARP targetSector={targetSector} setTargetSector={setTargetSector} sectors={sectors} activeAlerts={activeAlerts} onRefreshAlerts={refreshTelemetry} onNavigateToModule={setSelectedModule} />;
     if (selectedModule === 'Worker Safety & Risk Zones') return <WorkerSafety />;
     return <EnterprisePages page={selectedModule} sectors={sectors} onNavigate={navigate} />;
   };
@@ -395,7 +406,7 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
             <div className={`health ${connected ? '' : 'offline'}`}><span className="status-dot" />{connected ? 'System healthy' : 'Backend unavailable'}</div>
             <a className="icon-btn" href="/" aria-label="TALUS home"><Home size={17} /></a>
             <button className="icon-btn" aria-label="Alert Centre" onClick={() => navigate('Alert Centre')}><Bell size={17} />{alertsReady && activeAlerts.length > 0 && <span className="notification-dot">{activeAlerts.length}</span>}</button>
-            <button className="profile-btn" onClick={() => navigate('Settings')}><CircleUserRound size={18} /><span>Demo</span><ChevronDown size={14} /></button>
+            <button className="profile-btn" onClick={() => navigate('Settings')}><CircleUserRound size={18} /><span>{role}</span><ChevronDown size={14} /></button>
           </div>
         </header>
         <main className="app-content mx-auto w-full">

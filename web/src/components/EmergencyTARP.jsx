@@ -1,13 +1,17 @@
+import {canWrite} from '../services/api';
+import {read,remember} from '../services/demo';
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
 
 export default function EmergencyTARP({ 
-  sectors = [], 
+  targetSector,setTargetSector,sectors = [], 
   activeAlerts = [], 
   onRefreshAlerts,
   onNavigateToModule 
 }) {
-  const [targetSector, setTargetSector] = useState("S4");
+  const [drills,setDrills]=useState(()=>read('drills'));
+  useEffect(()=>{const update=()=>setDrills(read('drills'));window.addEventListener('talus:drills',update);return ()=>window.removeEventListener('talus:drills',update)},[]);
+  useEffect(()=>setAlertSuccess(''),[targetSector]);
   const [tarpTriggerLevel, setTarpTriggerLevel] = useState(3);
   const [triggerCause, setTriggerCause] = useState("Radar velocity threshold exceeded (>25 mm/day)");
   const [alertSuccess, setAlertSuccess] = useState("");
@@ -28,12 +32,17 @@ export default function EmergencyTARP({
 
   const handleDispatchAlert = async () => {
     try {
+      if(!triggerCause.trim()) throw Error('Enter a reason.');
+      if(!canWrite()){
+        remember('drills',{sector:targetSector,level:tarpTriggerLevel,reason:triggerCause.trim()});
+        setAlertSuccess('Drill saved on this device. No notification sent.');return;
+      }
       const res = await api.triggerDemoAlert(targetSector, tarpTriggerLevel, triggerCause);
       setAlertSuccess(`Dispatched TARP Alert #${res.alert?.id || 'TEST'} to Sector ${targetSector}!`);
       setTimeout(() => setAlertSuccess(""), 6000);
       onRefreshAlerts();
     } catch (e) {
-      alert(`Alert dispatch failed: ${e.message}`);
+      setAlertSuccess(`Could not record alert: ${e.message}`);
     }
   };
 
@@ -70,20 +79,20 @@ export default function EmergencyTARP({
       {/* Title & Caption */}
       <div>
         <h1 style={{ fontSize: '1.85rem', fontWeight: 800, margin: 0, color: '#ffffff' }}>
-          🛡 Emergency Console, TARP & TALUS AI Chatbot
+          Alert Centre
         </h1>
         <p style={{ color: '#94a3b8', fontSize: '0.86rem', marginTop: '4px' }}>
-          Trigger-Action-Response Plan hierarchy, audio sirens, worker geofence tracking, and conversational AI chatbot.
+          Trigger Action Response Plan (TARP) practice. Demo drills stay in this browser and never notify workers.
         </p>
       </div>
 
-      {/* Two Columns: Dispatch Alert vs Active Alarm History */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+      {/* Two Columns: Dispatch Alert vs Server alert history */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,330px),1fr))', gap: '24px' }}>
         
-        {/* Col 1: Dispatch TARP Alert */}
+        {/* Col 1: {canWrite()?'Server test alert':'Local TARP drill'} */}
         <div>
           <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '12px' }}>
-            Dispatch TARP Alert
+            {canWrite()?'Server test alert':'Local TARP drill'}
           </h3>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -129,7 +138,7 @@ export default function EmergencyTARP({
               </label>
               <input
                 type="text"
-                value={triggerCause}
+                maxLength={500} value={triggerCause}
                 onChange={(e) => setTriggerCause(e.target.value)}
                 className="st-input"
               />
@@ -140,7 +149,7 @@ export default function EmergencyTARP({
               className="st-btn st-btn-primary"
               style={{ width: '100%', padding: '11px', marginTop: '6px' }}
             >
-              DISPATCH TARP ALERT
+              {canWrite()?'Record server test alert':'Record drill on this device'}
             </button>
 
             {alertSuccess && (
@@ -149,10 +158,12 @@ export default function EmergencyTARP({
           </div>
         </div>
 
-        {/* Col 2: Active Alarm History */}
+        {/* Col 2: Server alert history */}
         <div>
-          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '12px' }}>
-            Active Alarm History
+          <h3>Local drill history</h3>
+          <div style={{maxHeight:180,overflow:'auto',overflowWrap:'anywhere'}}>{drills.length?drills.map((d,i)=><p key={i}><strong>{d.sector} · L{d.level}</strong> · {new Date(d.time).toLocaleString()}<br/>{d.reason}</p>):'No local drills yet.'}</div>
+          <h3 style={{marginTop:20}}>
+            Server alert history
           </h3>
 
           <div style={{ overflowX: 'auto' }}>

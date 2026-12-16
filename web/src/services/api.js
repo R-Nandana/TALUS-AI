@@ -6,6 +6,8 @@
 export const API_BASE_URL = import.meta.env.VITE_TALUS_API_URL || 'http://127.0.0.1:8000';
 
 let accessToken = null;
+export let role='Demo';
+export const canWrite=()=>!!accessToken && /^(engineer|admin)$/i.test(role);
 
 async function fetchJson(endpoint, options = {}) {
   try {
@@ -18,6 +20,7 @@ async function fetchJson(endpoint, options = {}) {
       }
     });
     if (!res.ok) {
+      if(res.status===401 && accessToken){accessToken=null;role='Demo';throw Error('Session expired. Sign in again.')}
       const errText = await res.text();
       let errMsg = `HTTP ${res.status}: ${res.statusText}`;
       try {
@@ -37,13 +40,13 @@ async function fetchJson(endpoint, options = {}) {
 
 export const api = {
   login: async (username, password) => {
-    accessToken = null;
+    accessToken = null;role='Demo';
     const result = await fetchJson('/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
     });
-    accessToken = result.access_token;
+    accessToken = result.access_token;role=result.role||result.user?.role||'Viewer';
     return result;
   },
   // System & Meta

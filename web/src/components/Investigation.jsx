@@ -1,3 +1,5 @@
+import {canWrite} from '../services/api';
+import {read,remember} from '../services/demo';
 import {useState} from 'react';
 import {fields, assess} from '../services/risk.mjs';
 import {api} from '../services/api';
@@ -11,6 +13,7 @@ export default function Investigation({s, evidence, go}) {
   const [result,setResult]=useState(null);
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
+  const [saved,setSaved]=useState(()=>read('runs'));
   if(!s) return <p role="status">Waiting for sector records…</p>;
   const data=draft??s;
   const change=(k,v)=>{
@@ -24,7 +27,7 @@ export default function Investigation({s, evidence, go}) {
       const response=await fetch('/classifier.json');
       if(!response.ok) throw Error('Model unavailable. Reload this page to retry.');
       const r=assess(data,await response.json());
-      setResult(r);
+      setDraft({...data});setResult(r);
     }catch(err){setError(err.message)}
     finally{setBusy(false)}
   }
@@ -62,8 +65,10 @@ export default function Investigation({s, evidence, go}) {
       {result&&<div className="mx-result" role="status"><span className="eyebrow">SCENARIO / {data.scenario_name}</span>
         <h2>SVM · {result.label} &nbsp; / &nbsp; Factor of safety · {result.fos.toFixed(3)}</h2>
         <p>Calculated in this browser using the project’s SVM and simplified slope equation. Research demo only.</p>
-        {result.record?<p>Saved record #{result.record.saved_db_id} · Class probability {(result.record.ml_risk_probability*100).toFixed(1)}%</p>:!window.talusPreview&&<button disabled={busy} type="button" onClick={save}>Save to server and evaluate alerts</button>}
+        {result.record?<p>Saved record #{result.record.saved_db_id} · Class probability {(result.record.ml_risk_probability*100).toFixed(1)}%</p>:canWrite()&&!window.talusPreview?<button disabled={busy} type="button" onClick={save}>Save to server and evaluate alerts</button>:<button type="button" disabled={result.local} onClick={()=>{try{setSaved(remember('runs',{data,label:result.label,fos:result.fos}));setResult({...result,local:true});setError('')}catch(e){setError(e.message)}}}>{result.local?'Saved on this device':'Save on this device'}</button>}
       </div>}
+      {!canWrite()&&<div><h3>Saved scenarios · {s.sector_id}</h3><p>Last 40 saves across sectors in this browser. No server alerts are created. Select a scenario to restore its inputs.</p>
+      {saved.filter(x=>x.data?.sector_id===s.sector_id).map((x,i)=><button key={i} disabled={busy} type="button" onClick={()=>{setDraft(x.data);setError('');setResult(null)}}>{x.data.scenario_name} · {x.label} · FoS {Number(x.fos).toFixed(3)} · {new Date(x.time).toLocaleString()}</button>)}</div>}
     </form>}
   </section>
 }

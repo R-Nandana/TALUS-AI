@@ -1,11 +1,11 @@
-import {useState,useRef} from 'react';
+import {useState,useRef,useEffect} from 'react';
 import {Reading} from './Investigation';
 import './mine.css';
 
 const colors={Critical:'#ff7982',High:'#ffb568',Moderate:'#f2de79',Low:'#56deae'};
 const clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
 
-function Terrain({rows,select,id}){
+function Schematic({rows,select,id}){
  const [yaw,rotate]=useState(-.35);
  const [pitch,tilt]=useState(.72);
  const [zoom,scale]=useState(1);
@@ -87,4 +87,46 @@ export default function MineWorkspace({twin,sectors,id,select,go,alerts,refresh}
     </aside>
   </div>}
  </section>
+}
+
+import {quarry} from './quarry'
+function Terrain({rows,select,id}){
+ const canvas=useRef(null),pins=useRef([]),drag=useRef(null),view=useRef([-.65,.87,1080])
+ const [fallback,fail]=useState(false),[show,toggle]=useState(true)
+ useEffect(()=>{
+  const c=canvas.current
+  let scene,frame,last=-100
+  try{scene=quarry(c)}catch{}
+  if(!scene){fail(true);return}
+  function draw(t){
+   frame=requestAnimationFrame(draw)
+   if(t-last<32&&!drag.current)return
+   last=t
+   const [a,b,d]=view.current
+   scene.draw(a,b,d*Math.max(1,1.15*c.clientHeight/(c.clientWidth||1)),t/1000)
+   pins.current.forEach((el,i)=>{
+    if(!el)return
+    const [x,y]=scene.pin(i,rows.length)
+    el.style.left=x+'%';el.style.top=y+'%'
+   })
+  }
+  frame=requestAnimationFrame(draw)
+  return ()=>{cancelAnimationFrame(frame);scene.dispose()}
+ },[rows.length])
+ if(fallback)return <div><p>WebGL unavailable · Schematic view · <a href="/talus.mp4?v=2">Watch flyover</a></p><Schematic {...{rows,select,id}}/></div>
+ const zoom=f=>view.current[2]=clamp(view.current[2]*f,320,1800)
+ return <div className="mx-card"><div className="mx-bar">
+ <button onClick={()=>zoom(.8)}>Zoom +</button><button onClick={()=>zoom(1.25)}>Zoom −</button>
+ <button onClick={()=>view.current=[-.65,1.56,1040]}>Overhead</button>
+ <button onClick={()=>view.current=[-.65,.87,1080]}>Reset</button>
+ <button onClick={()=>toggle(!show)}>{show?'Hide':'Show'} sectors</button></div>
+ <div style={{position:'relative',overflow:'hidden',borderRadius:14,height:'clamp(340px,55vh,620px)'}}>
+ <canvas ref={canvas} style={{width:'100%',height:'100%',touchAction:'none',cursor:'grab'}} aria-label="Illustrative open pit. Drag to orbit." tabIndex={0}
+ onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')view.current[0]+=e.key==='ArrowLeft'?-.12:.12}}
+ onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drag.current=[e.clientX,e.clientY,...view.current]}}
+ onLostPointerCapture={()=>drag.current=null}
+ onPointerMove={e=>{if(drag.current){const [x,y,a,b]=drag.current;view.current[0]=a+(e.clientX-x)*.007;view.current[1]=clamp(b+(e.clientY-y)*.006,.19,1.56)}}}/>
+ {rows.map((s,i)=><button key={s.sector_id} ref={el=>pins.current[i]=el} onClick={()=>select(s.sector_id)} title={s.ml_risk_label}
+ style={{display:show?'block':'none',position:'absolute',transform:'translate(-50%,-50%)',border:'2px solid '+(colors[s.ml_risk_label]||'#fff'),background:'#111927ed',color:'white',padding:'5px 8px',boxShadow:id===s.sector_id?'0 0 0 3px white':'0 4px 8px #0007'}}>{s.sector_id}</button>)}</div>
+ <p>Drag to orbit · Select a sector for readings. Simulated terrain and marker locations, without surveyed coordinates.</p></div>
 }
