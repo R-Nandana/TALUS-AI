@@ -21,8 +21,5 @@
 .mx [role=alert]{color:#ffafb4}
 .mx fieldset{min-width:0}
 .mx input[type=range]{width:26%;accent-color:#9895ff;vertical-align:middle}
-.film{position:fixed;inset:0;background:#050919f7;z-index:200;display:grid;place-content:center}
-.film video{width:min(100vw,1100px);max-height:80vh}
-.film button{justify-self:end;color:white;padding:14px}
 @media(max-width:1000px){.mx-layout{grid-template-columns:1fr}.mx .mx-row{font-size:12px;padding:9px 5px}}
 @media(max-width:760px){.mx .mx-row{font-size:11px}.mx-fields{grid-template-columns:1fr}.app-shell .top-actions .sector-select{display:flex}.app-shell .top-actions .profile-btn{display:none}.app-shell .top-actions{gap:4px}.hero-actions{flex-wrap:wrap}}

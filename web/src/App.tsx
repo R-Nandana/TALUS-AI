@@ -1,3 +1,4 @@
+import MineIntro from './components/MineIntro';
 import AdvancedAnalytics from './components/AdvancedAnalytics';
 import {role,canWrite} from './services/api';
 import {remember} from './services/demo';
@@ -180,18 +181,9 @@ function Application() {
 }
 
 function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => void }) {
-  const [film,showFilm]=useState(()=>!sessionStorage.getItem('talus-flyover-2') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  function closeFilm(){
-    sessionStorage.setItem('talus-flyover-2','yes');
-    showFilm(false);
-  }
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   return (
     <div className="landing">
-      {film && <div className="film" role="dialog" aria-modal="true" aria-label="TALUS introduction" onKeyDown={e=>{if(e.key==='Escape')closeFilm()}}>
-        <button autoFocus onClick={closeFilm}>Skip intro ×</button>
-        <video src="/talus.mp4?v=2" aria-label="TALUS flyover of ten synthetic monitoring sectors" autoPlay playsInline muted controls onEnded={closeFilm} onError={closeFilm}/>
-      </div>}
       <header className="landing-nav">
         <button className="brand" onClick={() => scrollTo('overview')}><span className="brand-mark"><Mountain size={18} /></span><span>TALUS</span></button>
         <nav>
@@ -217,7 +209,7 @@ function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => v
             <div className="hero-actions">
               <button className="primary-btn" onClick={onEnter}>Launch Control Room <span>→</span></button>
               <button className="secondary-btn" onClick={() => scrollTo('technology')}>Explore Technology</button>
-              <button className="secondary-btn" onClick={()=>showFilm(true)}>▶ Watch intro</button>
+
             </div>
             <div className="hero-proof">
               <div><strong>10</strong><span>Mining sectors</span></div>
@@ -225,13 +217,7 @@ function LandingPage({ onEnter, onAuth }: { onEnter: () => void; onAuth: () => v
               <div><strong>84.17%</strong><span>Held-out accuracy</span></div>
             </div>
           </div>
-          <div className="hero-visual">
-            <div className="terrain-card">
-              <div className="terrain-head"><span>SCHEMATIC DIGITAL TWIN</span><span><span className="status-dot" /> HISTORICAL / SYNTHETIC</span></div>
-              <MineAtlas />
-              <div className="terrain-footer"><span>RADIAL TERRACE VIEW</span><span>NOT A SURVEYED MODEL</span></div>
-            </div>
-          </div>
+          <MineIntro />
         </section>
 
         <section className="landing-section" id="technology">
