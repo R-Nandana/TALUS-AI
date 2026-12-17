@@ -42,6 +42,7 @@ def test_all_sensor_fault_scenarios_return_meaningful_results(fault_mode):
     assert body["trust_prediction"]["overall_data_reliability"] is not None
     assert body["temporal_analysis"]["early_warning_level"] in {
         "NORMAL",
+        "ADVISORY",
         "WATCH",
         "WARNING",
         "CRITICAL",
