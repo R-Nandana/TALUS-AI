@@ -81,6 +81,7 @@ class SectorPredictResponse(BaseModel):
     physics_category: str
     physics_description: str
     ml_risk_label: str
+    predicted_risk_category: Optional[str] = None
     candidate_risk_category: Optional[str] = None
     ml_risk_probability: float
     class_probabilities: Dict[str, float] = Field(default_factory=dict)

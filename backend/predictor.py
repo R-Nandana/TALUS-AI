@@ -115,6 +115,7 @@ def predict_sector_risk(input_data: Dict[str, Any]) -> Dict[str, Any]:
         "physics_category": trust_res["physics_category"],
         "physics_description": trust_res["physics_description"],
         "ml_risk_label": trust_res["predicted_risk_category"],
+        "predicted_risk_category": trust_res["predicted_risk_category"],
         "candidate_risk_category": trust_res["candidate_risk_category"],
         "ml_risk_probability": round(float(trust_res["top_probability"]), 4),
         "class_probabilities": trust_res["class_probabilities"],
