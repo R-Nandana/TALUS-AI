@@ -1,5 +1,6 @@
 import {useState,useRef,useEffect} from 'react';
 import {Reading} from './Investigation';
+import Mine3D from './Mine3D';
 import './mine.css';
 
 const colors={Critical:'#ff7982',High:'#ffb568',Moderate:'#f2de79',Low:'#56deae'};
@@ -70,7 +71,7 @@ export default function MineWorkspace({twin,sectors,id,select,go,alerts,refresh}
    <button onClick={refresh}>Refresh readings</button>
   </div>
   {!s?<p>Sector data unavailable. Refresh to retry.</p>:<div className="mx-layout">
-    {twin?<Terrain rows={rows} id={s.sector_id} select={select}/>:<div className="mx-card">
+    {twin?<Mine3D sectors={rows} selectedSector={s.sector_id} onSelectSector={select}/>:<div className="mx-card">
       <h2>Sector watch</h2>
       <div className="mx-bar">{['All',...new Set(rows.map(x=>x.ml_risk_label))].map(k=><button key={k} aria-pressed={filter===k} onClick={()=>setFilter(k)}>{k} · {rows.filter(x=>k==='All'||x.ml_risk_label===k).length}</button>)}
       <select aria-label="Sort readings" value={sort} onChange={e=>setSort(e.target.value)}><option value="factor_of_safety">Lowest FoS</option><option value="deformation_rate_mm_day">Fastest motion</option><option value="rainfall_mm">Most rain</option></select></div>
