@@ -1,20 +1,20 @@
 .landing, .app-shell, .modal-backdrop {
-  --cyan: #b4baff;
-  --line: #b7bbff24;
-  --sidebar: #0c1022;
-  background: radial-gradient(ellipse at 48% 0, #201e50, #0a0f1d 75%) fixed;
+  --cyan: #36d6c0;
+  --line: #36d6c032;
+  --sidebar: #101719;
+  background: #090e10;
 }
-.modal-backdrop { background: #06091acc; }
-.landing-nav, .topbar { background: #0a0f1de6; }
+.modal-backdrop { background: #090e10d9; }
+.landing-nav, .topbar { background: #101719e6; }
 .brand-mark, .nav-group button.active {
-  color: #d3d6ff;
-  background: #6366f133;
-  border-color: #969aff55;
+  color: #ffb547;
+  background: #ffb54716;
+  border-color: #ffb54755;
 }
-.eyebrow { color: #b8bcff; }
-.primary-btn { background: #5855dc; color: white; }
-.primary-btn:hover { background: #4845c7; }
-.secondary-btn:hover, .match-list button:hover { background: #6466ee44; }
+.eyebrow { color: #36d6c0; }
+.primary-btn { background: #ffb547; color: #090e10; }
+.primary-btn:hover { background: #ffc875; }
+.secondary-btn:hover, .match-list button:hover { background: #36d6c018; }
 .hero-copy h1, .mission-strip h1 {
   text-transform: none;
   font-size: clamp(3rem, 5.3vw, 6rem);
@@ -22,11 +22,10 @@
   line-height: 1.04;
   font-weight: 750;
 }
-.hero-copy em { font-style: normal; color: #ffaf80; }
+.hero-copy em { font-style: normal; color: #ffb547; }
 .terrain-card, .mission-strip {
-  background: radial-gradient(ellipse at 78% 48%, #ad483844, transparent 52%),
-    linear-gradient(120deg, #171c3c, #302453);
-  border: 1px solid #c7caff30;
+  background: #151e21;
+  border: 1px solid #36d6c024;
   border-radius: 20px;
 }
 .mine-atlas { display: block; width: 100%; height: 336px; }
@@ -39,14 +38,14 @@
 }
 .mission-strip .mine-atlas { height: auto; max-height: 232px; }
 .mission-strip h1 { font-size: clamp(2rem, 3.4vw, 4rem); margin: 14px 0; }
-.mission-strip p { max-width: 54ch; color: #c8cde3; line-height: 1.6; font-size: .94rem; }
+.mission-strip p { max-width: 54ch; color: #99acaf; line-height: 1.6; font-size: .94rem; }
 .mission-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; font-size: .8rem; }
 .command-metric, .command-card, .command-model-strip, .feature-grid article, .auth-modal {
   border-radius: 16px;
-  background: #181e38b8;
+  background: #151e21;
   border: 1px solid #ffffff1c;
 }
-.auth-modal { background: #151932; }
+.auth-modal { background: #101719; }
 .global-search { position: relative; }
 .match-list {
   position: absolute;
@@ -54,7 +53,7 @@
   left: 0;
   min-width: 220px;
   padding: 6px;
-  background: #151932;
+  background: #101719;
   border: 1px solid var(--line);
   border-radius: 12px;
 }
