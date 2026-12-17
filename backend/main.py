@@ -413,7 +413,7 @@ class LoginRequest(BaseModel):
 
 
 class CreateUserRequest(LoginRequest):
-    role: str = Field(..., pattern="^(Viewer|Engineer|Admin)$")
+    role: str = Field(..., pattern="^(Demo|Engineer|Researcher|Administrator|Viewer|Admin)$")
 
 
 @app.post("/auth/login", summary="Exchange username/password for a signed access token")

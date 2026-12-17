@@ -14,7 +14,7 @@ from fastapi import Depends, Header, HTTPException
 
 from backend.database import get_db_connection, init_db
 
-ROLES = {"Viewer", "Engineer", "Admin"}
+ROLES = {"Viewer", "Engineer", "Admin", "Demo", "Researcher", "Administrator"}
 TOKEN_LIFETIME_SECONDS = 8 * 60 * 60
 PBKDF2_ROUNDS = 310_000
 
@@ -121,7 +121,7 @@ def ensure_admin_user() -> None:
         exists = conn.execute("SELECT id FROM talus_users WHERE username=?", (username,)).fetchone()
         if exists is None:
             conn.execute(
-                "INSERT INTO talus_users(username,password_hash,role) VALUES(?,?,'Admin')",
+                "INSERT INTO talus_users(username,password_hash,role) VALUES(?,?,'Administrator')",
                 (username, hash_password(password)),
             )
         conn.commit()
@@ -152,7 +152,7 @@ def authenticate_user(username: str, password: str) -> dict[str, str] | None:
 
 def create_user(username: str, password: str, role: str, created_by: str) -> None:
     if role not in ROLES:
-        raise ValueError("Role must be Viewer, Engineer, or Admin.")
+        raise ValueError("Role must be Demo, Engineer, Researcher, Administrator, Viewer, or Admin.")
     if not username.strip() or len(username) > 100:
         raise ValueError("Username must contain 1 to 100 characters.")
     init_db()

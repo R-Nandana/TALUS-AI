@@ -18,7 +18,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.getenv("TALUS_DB_PATH", os.path.join(ROOT_DIR, "database", "talus.db"))
 DATABASE_URL = os.getenv("TALUS_DATABASE_URL") or os.getenv("DATABASE_URL")
 DATA_PATH = os.path.join(ROOT_DIR, "data", "processed", "cleaned_features.csv")
-DB_SCHEMA_VERSION = 3
+DB_SCHEMA_VERSION = 4
 
 
 class DatabaseConnection:
@@ -148,7 +148,7 @@ def _create_tables(conn: Any) -> None:
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT NOT NULL UNIQUE,
             password_hash TEXT NOT NULL,
-            role TEXT NOT NULL CHECK(role IN ('Viewer','Engineer','Admin')),
+            role TEXT NOT NULL CHECK(role IN ('Viewer','Engineer','Admin','Demo','Researcher','Administrator')),
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
@@ -191,6 +191,31 @@ def _ensure_prediction_idempotency(conn: Any) -> None:
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_prediction_idempotency "
         "ON prediction_history(idempotency_key) WHERE idempotency_key IS NOT NULL"
     )
+    conn.commit()
+
+
+def _ensure_user_roles(conn: Any) -> None:
+    if conn.postgres:
+        conn.execute("ALTER TABLE talus_users DROP CONSTRAINT IF EXISTS talus_users_role_check")
+        conn.execute(
+            "ALTER TABLE talus_users ADD CONSTRAINT talus_users_role_check "
+            "CHECK(role IN ('Viewer','Engineer','Admin','Demo','Researcher','Administrator'))"
+        )
+    else:
+        conn.execute(
+            "CREATE TABLE talus_users_v4 ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "username TEXT NOT NULL UNIQUE,"
+            "password_hash TEXT NOT NULL,"
+            "role TEXT NOT NULL CHECK(role IN ('Viewer','Engineer','Admin','Demo','Researcher','Administrator')),"
+            "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
+        )
+        conn.execute(
+            "INSERT INTO talus_users_v4(id,username,password_hash,role,created_at) "
+            "SELECT id,username,password_hash,role,created_at FROM talus_users"
+        )
+        conn.execute("DROP TABLE talus_users")
+        conn.execute("ALTER TABLE talus_users_v4 RENAME TO talus_users")
     conn.commit()
 
 
@@ -263,6 +288,8 @@ def init_db() -> None:
     _create_tables(conn)
     if schema_version < DB_SCHEMA_VERSION:
         _ensure_prediction_idempotency(conn)
+    if schema_version < 4:
+        _ensure_user_roles(conn)
     if schema_version == 0 or _table_count(conn, "mine_sectors") == 0 or _table_count(conn, "prediction_history") == 0:
         _reset_data_tables(conn)
         _seed_from_processed_data(conn)
