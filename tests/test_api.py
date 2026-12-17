@@ -75,6 +75,8 @@ def test_assistant_alert_scenario_and_system_endpoints():
     assert duplicate.status_code == 200 and duplicate.json()["created"] is False
     ack = client.post(f"/alerts/{alert_id}/ack", json={"acknowledged_by": "pytest"})
     assert ack.status_code == 200 and ack.json()["alert"]["status"] == "ACKNOWLEDGED"
+    review = client.post(f"/alerts/{alert_id}/review")
+    assert review.status_code == 200 and review.json()["alert"]["status"] == "UNDER_REVIEW"
 
 
 def test_pof_report_and_ttf_endpoints():

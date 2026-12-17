@@ -190,6 +190,7 @@ export default function EmergencyTARP({
                   <th>Level</th>
                   <th>Status</th>
                   <th>Reason</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
