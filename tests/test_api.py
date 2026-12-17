@@ -41,6 +41,20 @@ def test_prediction_persists_and_returns_xai():
     r=client.post("/predict",json=payload); assert r.status_code==200
     data=r.json(); assert "factor_of_safety" in data and len(data["top_contributors"])>0 and data["saved_db_id"]>0
 
+
+def test_trust_aware_prediction_idempotency_prevents_duplicate_record():
+    payload={
+        "sector_id":"S1","slope_height_m":40,"slope_angle_deg":30,"cohesion_kpa":65,"friction_angle_deg":35,
+        "unit_weight_kn_m3":24,"rainfall_mm":5,"groundwater_level":5,"pore_pressure_kpa":15,
+        "deformation_rate_mm_day":0.5,"displacement_mm":8,"recent_blasting":0,"blast_intensity":0,
+        "equipment_load":10,"scenario_name":"Idempotency test","idempotency_key":"pytest-idempotency-001"
+    }
+    first=client.post("/predict/trust-aware",json=payload)
+    second=client.post("/predict/trust-aware",json=payload)
+    assert first.status_code==200
+    assert second.status_code==200
+    assert first.json()["saved_db_id"]==second.json()["saved_db_id"]
+
 def test_validation():
     payload={"sector_id":"S1","slope_height_m":-10,"slope_angle_deg":120,"cohesion_kpa":35,"friction_angle_deg":30,"unit_weight_kn_m3":24,"rainfall_mm":25,"groundwater_level":10,"pore_pressure_kpa":50,"deformation_rate_mm_day":3.5,"displacement_mm":25}
     assert client.post("/predict",json=payload).status_code==422

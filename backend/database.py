@@ -18,7 +18,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.getenv("TALUS_DB_PATH", os.path.join(ROOT_DIR, "database", "talus.db"))
 DATABASE_URL = os.getenv("TALUS_DATABASE_URL") or os.getenv("DATABASE_URL")
 DATA_PATH = os.path.join(ROOT_DIR, "data", "processed", "cleaned_features.csv")
-DB_SCHEMA_VERSION = 2
+DB_SCHEMA_VERSION = 3
 
 
 class DatabaseConnection:
@@ -137,7 +137,8 @@ def _create_tables(conn: Any) -> None:
             ml_risk_label TEXT,
             ml_risk_probability REAL,
             top_contributors_json TEXT,
-            scenario_name TEXT DEFAULT 'Historical Telemetry'
+            scenario_name TEXT DEFAULT 'Historical Telemetry',
+            idempotency_key TEXT
         )
     """)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_history_sector_time ON prediction_history(sector_id, timestamp)")
@@ -172,6 +173,24 @@ def _create_tables(conn: Any) -> None:
             dataset_type TEXT NOT NULL
         )
     """)
+    conn.commit()
+
+
+def _ensure_prediction_idempotency(conn: Any) -> None:
+    if conn.postgres:
+        rows = conn.execute(
+            "SELECT column_name AS name FROM information_schema.columns "
+            "WHERE table_name='prediction_history'"
+        ).fetchall()
+    else:
+        rows = conn.execute("PRAGMA table_info(prediction_history)").fetchall()
+    columns = {str(row["name"]) for row in rows}
+    if "idempotency_key" not in columns:
+        conn.execute("ALTER TABLE prediction_history ADD COLUMN idempotency_key TEXT")
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_prediction_idempotency "
+        "ON prediction_history(idempotency_key) WHERE idempotency_key IS NOT NULL"
+    )
     conn.commit()
 
 
@@ -240,26 +259,38 @@ def _seed_from_processed_data(conn: Any) -> None:
 
 def init_db() -> None:
     conn = get_db_connection()
+    schema_version = _schema_version(conn)
     _create_tables(conn)
-    if _schema_version(conn) != DB_SCHEMA_VERSION or _table_count(conn, "mine_sectors") == 0 or _table_count(conn, "prediction_history") == 0:
+    if schema_version < DB_SCHEMA_VERSION:
+        _ensure_prediction_idempotency(conn)
+    if schema_version == 0 or _table_count(conn, "mine_sectors") == 0 or _table_count(conn, "prediction_history") == 0:
         _reset_data_tables(conn)
         _seed_from_processed_data(conn)
-        _set_schema_version(conn)
-        conn.commit()
+    _set_schema_version(conn)
+    conn.commit()
     conn.close()
 
 
 def save_prediction(rec: Dict[str, Any]) -> int:
     init_db()
     conn = get_db_connection()
+    idempotency_key = rec.get("idempotency_key")
+    if idempotency_key:
+        existing = conn.execute(
+            "SELECT id FROM prediction_history WHERE idempotency_key=?",
+            (idempotency_key,),
+        ).fetchone()
+        if existing:
+            conn.close()
+            return int(existing["id"])
     contributors = json.dumps(rec.get("top_contributors", []))
     cur = conn.execute("""
         INSERT INTO prediction_history(
             timestamp,sector_id,slope_height_m,slope_angle_deg,cohesion_kpa,friction_angle_deg,
             unit_weight_kn_m3,rainfall_mm,groundwater_level,pore_pressure_kpa,deformation_rate_mm_day,
             displacement_mm,recent_blasting,blast_intensity,equipment_load,factor_of_safety,
-            physics_category,ml_risk_label,ml_risk_probability,top_contributors_json,scenario_name
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id
+            physics_category,ml_risk_label,ml_risk_probability,top_contributors_json,scenario_name,idempotency_key
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id
     """, (
         rec.get("timestamp", datetime.now().strftime("%Y-%m-%d %H:%M:%S")), rec.get("sector_id"),
         rec.get("slope_height_m"), rec.get("slope_angle_deg"), rec.get("cohesion_kpa"), rec.get("friction_angle_deg"),
@@ -267,7 +298,7 @@ def save_prediction(rec: Dict[str, Any]) -> int:
         rec.get("deformation_rate_mm_day"), rec.get("displacement_mm"), rec.get("recent_blasting", 0),
         rec.get("blast_intensity", 0), rec.get("equipment_load", 0), rec.get("factor_of_safety"),
         rec.get("physics_category"), rec.get("ml_risk_label"), rec.get("ml_risk_probability"), contributors,
-        rec.get("scenario_name", "User Prediction"),
+        rec.get("scenario_name", "User Prediction"), idempotency_key,
     ))
     row_id = cur.fetchone()["id"]
     conn.commit()

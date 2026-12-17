@@ -7,6 +7,7 @@ const SCEN_MAP = {
   "Accelerating Creep (Tension Crevasse Cracking)": "deformation",
   "Crest Surcharge (Excavator Overload)": "equipment",
   "Groundwater Liquefaction (Artesian Gush)": "groundwater",
+  "Controlled Severe S4 Synthetic Drill": "s4_drill",
   "Stable Baseline Benchmark": "baseline"
 };
 
@@ -243,7 +244,7 @@ export default function HazardSimulator({ soundEnabled = true }) {
       {/* Title & Caption */}
       <div>
         <h1 style={{ fontSize: '1.85rem', fontWeight: 800, margin: 0, color: '#ffffff' }}>
-          🌪 3D Hazard Simulator & Dedicated Mining Environments
+          3D Hazard Simulator & Dedicated Mining Environments
         </h1>
         <p style={{ color: '#94a3b8', fontSize: '0.86rem', marginTop: '4px' }}>
           Illustrative scenarios with simulated readings. Values are scripted for demonstration.
@@ -272,6 +273,31 @@ export default function HazardSimulator({ soundEnabled = true }) {
         gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
         gap: '14px' 
       }}>
+        {scenKey === "s4_drill" && (
+          <>
+            <div className="st-metric">
+              <div className="st-metric-label">Controlled Scenario</div>
+              <div className="st-metric-value">Sector S4</div>
+              <div className="st-metric-delta danger">Synthetic drill only</div>
+            </div>
+            <div className="st-metric">
+              <div className="st-metric-label">Scripted Factor of Safety</div>
+              <div className="st-metric-value" style={{ color: '#ff5252' }}>0.78</div>
+              <div className="st-metric-delta danger">Illustrative threshold</div>
+            </div>
+            <div className="st-metric">
+              <div className="st-metric-label">TARP Drill Level</div>
+              <div className="st-metric-value">Level 3</div>
+              <div className="st-metric-delta muted">No external notification</div>
+            </div>
+            <div className="st-metric">
+              <div className="st-metric-label">Data Provenance</div>
+              <div className="st-metric-value">SYNTHETIC</div>
+              <div className="st-metric-delta muted">Not measured telemetry</div>
+            </div>
+          </>
+        )}
+
         {scenKey === "rainfall" && (
           <>
             <div className="st-metric">

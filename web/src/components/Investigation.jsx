@@ -1,6 +1,6 @@
 import {canWrite} from '../services/api';
 import {read,remember} from '../services/demo';
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import {fields, assess} from '../services/risk.mjs';
 import {api} from '../services/api';
 
@@ -14,6 +14,7 @@ export default function Investigation({s, evidence, go}) {
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const [saved,setSaved]=useState(()=>read('runs'));
+  const saveLock=useRef(false);
   if(!s) return <p role="status">Waiting for sector records…</p>;
   const data=draft??s;
   const change=(k,v)=>{
@@ -32,16 +33,20 @@ export default function Investigation({s, evidence, go}) {
     finally{setBusy(false)}
   }
   async function save(){
+    if(saveLock.current) return;
+    saveLock.current=true;
     setBusy(true);setError('');
     try {
       const payload=Object.fromEntries(fields.map(([k])=>[k,Number(data[k])]));
-      const [record, trustRes]=await Promise.all([
-        api.predictSectorRisk({...payload,sector_id:s.sector_id,scenario_name:data.scenario_name}),
-        api.predictTrustAware({...payload,sector_id:s.sector_id,scenario_name:data.scenario_name}).catch(()=>null)
-      ]);
+      const idempotencyKey=crypto.randomUUID();
+      const trustRes=await api.predictTrustAware(
+        {...payload,sector_id:s.sector_id,scenario_name:data.scenario_name,idempotency_key:idempotencyKey},
+        idempotencyKey
+      );
+      const record=trustRes;
       setResult({...result,record,trustRes});
     }catch(err){setError('Could not save. Sign in as Engineer or Admin. '+err.message)}
-    finally{setBusy(false)}
+    finally{saveLock.current=false;setBusy(false)}
   }
   return <section className="mx">
     <div className="eyebrow">SYNTHETIC RECORD / {s.sector_id} / {s.timestamp}</div>

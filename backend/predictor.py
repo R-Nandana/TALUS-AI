@@ -121,6 +121,7 @@ def predict_sector_risk(input_data: Dict[str, Any]) -> Dict[str, Any]:
         "decision_recommendation": trust_res["recommended_action"],
         "top_contributors": trust_res["important_contributing_features"],
         "scenario_name": str(input_data.get("scenario_name", "User Prediction")),
+        "idempotency_key": input_data.get("idempotency_key"),
         "formulation": "Trust-Aware Limit Equilibrium Infinite Slope + Calibrated Reliability-Aware ML & Conformal UQ",
         "disclaimer": trust_res["disclaimer"],
         # TALUS 3.0 Trust & Uncertainty fields

@@ -25,6 +25,7 @@ class SectorPredictRequest(BaseModel):
     blast_intensity: float = Field(0.0, ge=0.0, le=10.0)
     equipment_load: float = Field(0.0, ge=0.0, le=300.0)
     scenario_name: Optional[str] = Field("User Prediction")
+    idempotency_key: Optional[str] = Field(default=None, min_length=1, max_length=128)
     telemetry_history: Optional[List[Dict[str, Any]]] = Field(default=None)
     comm_status: Optional[Dict[str, List[bool]]] = Field(default=None)
 
@@ -47,6 +48,7 @@ class TrustAwarePredictRequest(BaseModel):
     blast_intensity: Optional[float] = 0.0
     equipment_load: Optional[float] = 0.0
     scenario_name: Optional[str] = "Trust-Aware Assessment"
+    idempotency_key: Optional[str] = Field(default=None, min_length=1, max_length=128)
     telemetry_history: Optional[List[Dict[str, Any]]] = None
     comm_status: Optional[Dict[str, List[bool]]] = None
 

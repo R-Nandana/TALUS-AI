@@ -160,10 +160,13 @@ export const api = {
   },
 
   // TALUS 3.0 Sensor Trust, Uncertainty, Temporal & Rigor Benchmarks
-  predictTrustAware: (payload) =>
+  predictTrustAware: (payload, idempotencyKey = null) =>
     fetchJson('/predict/trust-aware', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {})
+      },
       body: JSON.stringify(payload)
     }),
   simulateSensorFault: (sectorId = 'S4', faultMode = 'normal', seed = 42) =>
