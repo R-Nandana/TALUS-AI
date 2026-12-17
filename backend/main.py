@@ -1,6 +1,6 @@
 """TALUS production-style FastAPI service."""
 from __future__ import annotations
-import os, sys, io, time, math, uuid, logging, asyncio
+import os, sys, io, time, math, uuid, logging, asyncio, csv
 from collections import deque
 from datetime import datetime
 from typing import Any
@@ -22,6 +22,7 @@ from backend.database import (
     DB_PATH,
     get_db_connection,
     get_sector_history,
+    get_prediction_by_id,
     get_latest_mine_overview,
     init_db,
     get_data_summary,
@@ -883,6 +884,91 @@ def sector_report(sector_id: str = Path(..., pattern=r"^S[A-Za-z0-9_-]+$")):
         return StreamingResponse(buffer, media_type="application/pdf", headers={"Content-Disposition": f"attachment; filename=TALUS_{sector_id}_report.pdf"})
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Could not generate report: {exc}")
+
+
+@app.get("/assessment/{assessment_id}/report.pdf", summary="Download a persisted assessment PDF")
+def assessment_report_pdf(assessment_id: int = Path(..., ge=1)):
+    record = get_prediction_by_id(assessment_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Assessment not found")
+    try:
+        from reportlab.lib.pagesizes import letter
+        from reportlab.pdfgen import canvas
+        buffer = io.BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=letter)
+        width, height = letter
+        y = height - 55
+        pdf.setTitle(f"TALUS Assessment {assessment_id}")
+        pdf.setFont("Helvetica-Bold", 18)
+        pdf.drawString(48, y, f"TALUS | Assessment #{assessment_id}")
+        y -= 24
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(48, y, f"Sector: {record.get('sector_id')} · Timestamp: {record.get('timestamp')}")
+        y -= 30
+        fields = [
+            ("Risk label", record.get("ml_risk_label")),
+            ("Risk probability", f"{float(record.get('ml_risk_probability', 0) or 0) * 100:.1f}%"),
+            ("Factor of Safety", record.get("factor_of_safety")),
+            ("Slope height (m)", record.get("slope_height_m")),
+            ("Slope angle (deg)", record.get("slope_angle_deg")),
+            ("Rainfall (mm)", record.get("rainfall_mm")),
+            ("Pore pressure (kPa)", record.get("pore_pressure_kpa")),
+            ("Deformation (mm/day)", record.get("deformation_rate_mm_day")),
+            ("Scenario", record.get("scenario_name")),
+        ]
+        pdf.setFont("Helvetica", 10)
+        for label, value in fields:
+            pdf.drawString(55, y, f"{label}: {value}")
+            y -= 17
+        y -= 12
+        pdf.setFont("Helvetica-Bold", 10)
+        pdf.drawString(48, y, "Data and model limitation")
+        y -= 16
+        pdf.setFont("Helvetica", 8)
+        disclaimer = (
+            "PROTOTYPE DECISION-SUPPORT USING SYNTHETIC DATA. Not field evidence or a certified "
+            "safety determination. Final decisions require qualified geotechnical engineering review."
+        )
+        for i in range(0, len(disclaimer), 100):
+            pdf.drawString(55, y, disclaimer[i:i + 100])
+            y -= 12
+        pdf.showPage()
+        pdf.save()
+        buffer.seek(0)
+        return StreamingResponse(
+            buffer,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=TALUS_assessment_{assessment_id}.pdf"},
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Could not generate assessment report: {exc}") from exc
+
+
+@app.get("/assessment/{assessment_id}/report.csv", summary="Download a persisted assessment CSV")
+def assessment_report_csv(assessment_id: int = Path(..., ge=1)):
+    record = get_prediction_by_id(assessment_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Assessment not found")
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["field", "value"])
+    for key in [
+        "id", "timestamp", "sector_id", "scenario_name", "factor_of_safety",
+        "physics_category", "ml_risk_label", "ml_risk_probability",
+        "slope_height_m", "slope_angle_deg", "cohesion_kpa", "friction_angle_deg",
+        "unit_weight_kn_m3", "rainfall_mm", "groundwater_level", "pore_pressure_kpa",
+        "deformation_rate_mm_day", "displacement_mm", "recent_blasting",
+        "blast_intensity", "equipment_load",
+    ]:
+        writer.writerow([key, record.get(key)])
+    writer.writerow(["data_provenance", "Synthetic project dataset"])
+    writer.writerow(["limitations", "Prototype decision-support; qualified geotechnical review required"])
+    buffer.seek(0)
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=TALUS_assessment_{assessment_id}.csv"},
+    )
 
 
 @app.get("/shift-report.pdf", summary="Generate synthetic/demo shift handover report")

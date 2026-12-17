@@ -397,6 +397,19 @@ def get_sector_history(sector_id: str, limit: int = 60) -> List[Dict[str, Any]]:
     return [_decode(r) for r in rows]
 
 
+def get_prediction_by_id(assessment_id: int) -> Dict[str, Any] | None:
+    init_db()
+    conn = get_db_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM prediction_history WHERE id=?",
+            (assessment_id,),
+        ).fetchone()
+        return _decode(row) if row else None
+    finally:
+        conn.close()
+
+
 def get_data_summary() -> Dict[str, Any]:
     df = _load_processed_data()
     if df.empty:

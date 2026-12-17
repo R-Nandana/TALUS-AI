@@ -216,5 +216,7 @@ export const api = {
   },
 
   // Report PDF URL
-  getReportPdfUrl: (sectorId) => `${API_BASE_URL}/report/${sectorId}.pdf`
+  getReportPdfUrl: (sectorId) => `${API_BASE_URL}/report/${sectorId}.pdf`,
+  getAssessmentPdfUrl: (assessmentId) => `${API_BASE_URL}/assessment/${assessmentId}/report.pdf`,
+  getAssessmentCsvUrl: (assessmentId) => `${API_BASE_URL}/assessment/${assessmentId}/report.csv`
 };

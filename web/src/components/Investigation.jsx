@@ -75,6 +75,10 @@ export default function Investigation({s, evidence, go}) {
         <p>Calculated in this browser using the project’s SVM and simplified slope equation. Research demo only.</p>
         {result.record?<div style={{marginTop:'10px'}}>
           <p>Saved record #{result.record.saved_db_id} · Class probability {(result.record.ml_risk_probability*100).toFixed(1)}%</p>
+          <div style={{display:'flex',gap:'8px',marginTop:'8px'}}>
+            <a className="mx-primary" href={api.getAssessmentPdfUrl(result.record.saved_db_id)}>Download PDF report</a>
+            <a className="mx-primary" href={api.getAssessmentCsvUrl(result.record.saved_db_id)}>Download CSV report</a>
+          </div>
           {result.trustRes && <p style={{fontSize:'0.88rem',color:'#cbd5e1'}}>
             Trust-Aware Prediction: <strong>{result.trustRes.abstained ? 'ABSTAINED (SENSOR HOLD)' : result.trustRes.predicted_risk_category}</strong> · Reliability {(Number(result.trustRes.overall_data_reliability ?? 0)*100).toFixed(1)}% · Conformal Set: [{(result.trustRes.uncertainty?.conformal_prediction_set || []).join(', ')}] · Action: {result.trustRes.recommended_action}
           </p>}

@@ -40,6 +40,10 @@ def test_prediction_persists_and_returns_xai():
     }
     r=client.post("/predict",json=payload); assert r.status_code==200
     data=r.json(); assert "factor_of_safety" in data and len(data["top_contributors"])>0 and data["saved_db_id"]>0
+    pdf=client.get(f"/assessment/{data['saved_db_id']}/report.pdf")
+    csv=client.get(f"/assessment/{data['saved_db_id']}/report.csv")
+    assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
+    assert csv.status_code == 200 and "text/csv" in csv.headers["content-type"]
 
 
 def test_trust_aware_prediction_idempotency_prevents_duplicate_record():
