@@ -5,8 +5,8 @@
   "outputDirectory": "web/dist",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{backend/**,models/**,data/processed/**}",
-      "excludeFiles": "{web/**,data/raw/**,notebooks/**,results/**,frontend/**,TALUS/**,yolov8n.pt}"
+      "includeFiles": "{backend/**,models/**,data/processed/**,results/sensor_trust_benchmark.json,results/trust_prediction_benchmark.json,results/piml_and_temporal_benchmark.json,results/rigorous_evaluation_suite.json,results/gradenbach_real_world_validation.json,results/cv_validation_benchmark.json}",
+      "excludeFiles": "{web/**,data/raw/**,notebooks/**,frontend/**,TALUS/**,yolov8n.pt}"
     }
   },
   "rewrites": [

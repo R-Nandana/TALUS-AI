@@ -2,7 +2,7 @@ services:
   - type: web
     name: talus-ai
     runtime: docker
-    branch: feature/mission-workspace
+    branch: feature/talus-v4
     dockerfilePath: ./Dockerfile.backend
     plan: free
     autoDeployTrigger: off
@@ -20,3 +20,7 @@ services:
         sync: false
       - key: TALUS_YOLO_ENABLED
         value: "false"
+      - key: TALUS_CORS_ORIGINS
+        value: "https://talus-ai.vercel.app"
+      - key: TALUS_DATABASE_URL
+        sync: false

@@ -4,7 +4,13 @@ data/raw
 TALUS
 frontend
 notebooks
-results
+results/*
+!results/sensor_trust_benchmark.json
+!results/trust_prediction_benchmark.json
+!results/piml_and_temporal_benchmark.json
+!results/rigorous_evaluation_suite.json
+!results/gradenbach_real_world_validation.json
+!results/cv_validation_benchmark.json
 yolov8n.pt
 **/__pycache__
 *.db
