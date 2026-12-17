@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api, canWrite } from '../services/api';
-import { normalizeAssistantResponse } from '../services/assistant';
 import {
-  Activity, AlertTriangle, BarChart3, BookOpen, Bot, Database,
+  Activity, AlertTriangle, BarChart3, BookOpen, Database,
   FileText, Layers3, Search, Settings, ShieldCheck
 } from 'lucide-react';
 
@@ -26,9 +25,6 @@ export default function EnterprisePages({ page, sectors = [], onNavigate }) {
   const [model, setModel] = useState(null);
   const [summary, setSummary] = useState(null);
   const [health, setHealth] = useState(null);
-  const [question, setQuestion] = useState('');
-  const [answer, setAnswer] = useState(null);
-  const [busy, setBusy] = useState(false);
   const [rigor, setRigor] = useState(null);
   const [benchmarks, setBenchmarks] = useState(null);
   const [drift, setDrift] = useState(null);
@@ -58,18 +54,6 @@ export default function EnterprisePages({ page, sectors = [], onNavigate }) {
     }
   }, [page]);
 
-  const ask = async () => {
-    if (!question.trim()) return;
-    setBusy(true);
-    try {
-      setAnswer(normalizeAssistantResponse(await api.queryAssistant(question)));
-    } catch (e) {
-      setAnswer({ response: `Backend unavailable: ${e.message}`, rule_based: true });
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const copy = PAGE_COPY[page] || PAGE_COPY['Data Intelligence'];
   const Icon = copy.icon;
   const performance = model?.performance || {};
@@ -92,36 +76,7 @@ export default function EnterprisePages({ page, sectors = [], onNavigate }) {
         </div>
       </div>
 
-      {page === 'TALUS AI Copilot' ? (
-        <div className="copilot-layout">
-          <div className="card copilot-chat">
-            <div className="chat-log">
-              {answer ? (
-                <div className="chat-answer">
-                  <div className="chat-role">TALUS · Rule-based assistant</div>
-                  <p>{answer.text}</p>
-                </div>
-              ) : (
-                <div className="chat-empty">
-                  <Bot size={28} />
-                  <p>Ask a sector, physics or risk question. Responses are grounded in retrieved backend data and clearly identified as rule-based.</p>
-                </div>
-              )}
-            </div>
-            <div className="chat-input">
-              <input value={question} onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ask()} placeholder="Ask about Sector S4..." />
-              <button className="primary-btn" onClick={ask} disabled={busy}>{busy ? 'Analyzing…' : 'Send'}</button>
-            </div>
-          </div>
-          <div className="card suggested">
-            <h3>Suggested questions</h3>
-            {['Which sector requires engineering review?', 'Explain the risk for Sector S4.', 'What evidence supports this assessment?', 'Explain the limitations of the selected model.'].map(q => (
-              <button key={q} onClick={() => setQuestion(q)}>{q}</button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <>
+      <>
           <div className="metric-grid">
             <div className="card metric-card"><span>Selected model</span><strong>{model?.selected_model || 'Loading'}</strong><small>5-fold stratified CV macro-F1</small></div>
             <div className="card metric-card"><span>Held-out accuracy</span><strong>{performance.accuracy ? `${(performance.accuracy * 100).toFixed(2)}%` : '—'}</strong><small>Synthetic test split</small></div>
@@ -231,8 +186,7 @@ export default function EnterprisePages({ page, sectors = [], onNavigate }) {
               </div>
             </div>
           )}
-        </>
-      )}
+      </>
     </div>
   );
 }

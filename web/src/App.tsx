@@ -17,6 +17,7 @@ import VisionYolo from './components/VisionYolo';
 import AdaptiveML from './components/AdaptiveML';
 import EmergencyTARP from './components/EmergencyTARP';
 import EnterprisePages from './components/EnterprisePages';
+import FloatingAssistant from './components/FloatingAssistant';
 import TrustControlRoom from './components/TrustControlRoom';
 import {
   Activity, AlertTriangle, BarChart3, Bell, Box, ChevronDown, CircleUserRound,
@@ -418,6 +419,7 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
           <footer className="app-footer">TALUS academic prototype · Synthetic telemetry · Qualified human review required</footer>
         </main>
       </div>
+      <FloatingAssistant sectorId={targetSector} onNavigate={setSelectedModule} />
     </div>
   );
 }
