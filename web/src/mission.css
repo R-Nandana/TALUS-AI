@@ -102,6 +102,10 @@
 .assistant-input input{flex:1;min-width:0;border:1px solid rgba(255,255,255,.12);background:#090e10;color:#f0f4f3;border-radius:9px;padding:10px 12px}
 .assistant-input button{width:38px;border-radius:9px;background:#ffb547;color:#090e10;display:grid;place-items:center}
 .assistant-input button:disabled,.assistant-suggestions button:disabled{opacity:.45;cursor:not-allowed}
+.profile-menu{position:relative}
+.profile-dropdown{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;padding:6px;background:#101719;border:1px solid rgba(54,214,192,.24);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.45)}
+.profile-dropdown button{display:block;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#f0f4f3;text-align:left;cursor:pointer}
+.profile-dropdown button:hover{background:#36d6c018;color:#36d6c0}
 
 @media (max-width:640px){
   .floating-assistant{right:16px;bottom:16px}

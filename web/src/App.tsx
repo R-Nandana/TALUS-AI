@@ -18,6 +18,7 @@ import AdaptiveML from './components/AdaptiveML';
 import EmergencyTARP from './components/EmergencyTARP';
 import EnterprisePages from './components/EnterprisePages';
 import FloatingAssistant from './components/FloatingAssistant';
+import AdminPanel from './components/AdminPanel';
 import TrustControlRoom from './components/TrustControlRoom';
 import {
   Activity, AlertTriangle, BarChart3, Bell, Box, ChevronDown, CircleUserRound,
@@ -82,6 +83,7 @@ function moduleFromPath(pathname: string) {
     || (slug === 'research-and-validation' ? 'Research & Validation' : null)
     || (slug === 'settings' ? 'Settings' : null)
     || (slug === 'system-health' ? 'System Health' : null)
+    || (slug === 'user-management' ? 'User Management' : null)
     || null;
 }
 
@@ -353,6 +355,7 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
   refreshTelemetry: () => Promise<void>;
   handleRunDemo: () => Promise<void>;
 }) {
+  const [profileOpen, setProfileOpen] = useState(false);
   const groups: Array<{ title: string; items: Array<[string, LucideIcon]> }> = [
     {
       title: 'Primary',
@@ -396,6 +399,8 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
     if (selectedModule === 'Simulation Lab') return <HazardSimulator soundEnabled={true} />;
     if (selectedModule === 'Geological Analysis') return <VisionYolo />;
     if (selectedModule === 'Alerts & History') return <EmergencyTARP targetSector={targetSector} setTargetSector={setTargetSector} sectors={sectors} activeAlerts={activeAlerts} onRefreshAlerts={refreshTelemetry} onNavigateToModule={setSelectedModule} />;
+    if (selectedModule === 'System Health') return <AdminPanel mode="health" />;
+    if (selectedModule === 'User Management') return <AdminPanel mode="users" />;
     return <EnterprisePages page={selectedModule} sectors={sectors} onNavigate={navigate} />;
   };
   return (
@@ -446,7 +451,18 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
             <div className={`health ${connected ? '' : 'offline'}`}><span className="status-dot" />{connected ? 'System healthy' : 'Backend unavailable'}</div>
             <a className="icon-btn" href="/" aria-label="TALUS home"><Home size={17} /></a>
             <button className="icon-btn" aria-label="Alerts and history" onClick={() => navigate('Alerts & History')}><Bell size={17} />{alertsReady && activeAlerts.length > 0 && <span className="notification-dot">{activeAlerts.length}</span>}</button>
-            <button className="profile-btn" onClick={() => navigate('Settings')}><CircleUserRound size={18} /><span>{role}</span><ChevronDown size={14} /></button>
+            <div className="profile-menu">
+              <button className="profile-btn" onClick={() => setProfileOpen((current) => !current)} aria-expanded={profileOpen}>
+                <CircleUserRound size={18} /><span>{role}</span><ChevronDown size={14} />
+              </button>
+              {profileOpen && (
+                <div className="profile-dropdown">
+                  <button onClick={() => { navigate('Settings'); setProfileOpen(false); }}>Settings</button>
+                  <button onClick={() => { navigate('System Health'); setProfileOpen(false); }}>System Health</button>
+                  <button onClick={() => { navigate('User Management'); setProfileOpen(false); }}>User Management</button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
         <main className="app-content mx-auto w-full">

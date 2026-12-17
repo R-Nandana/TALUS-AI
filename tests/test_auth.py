@@ -58,3 +58,11 @@ def test_login_rejects_bad_password_and_returns_user_role(monkeypatch):
     assert response.json()["role"] == "Engineer"
     with pytest.raises(ValueError, match="12 characters"):
         create_user(f"short-{uuid.uuid4().hex[:5]}", "short", "Viewer", "test")
+
+
+def test_new_talus_roles_are_supported():
+    for role in ("Demo", "Researcher", "Administrator"):
+        username = f"{role.lower()}-{uuid.uuid4().hex[:10]}"
+        create_user(username, "correct horse battery staple", role, "test")
+        user = authenticate_user(username, "correct horse battery staple")
+        assert user["role"] == role

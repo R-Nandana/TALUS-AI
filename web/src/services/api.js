@@ -8,6 +8,7 @@ export const API_BASE_URL = import.meta.env.VITE_TALUS_API_URL || 'http://127.0.
 let accessToken = null;
 export let role='Demo';
 export const canWrite=()=>!!accessToken && /^(engineer|administrator|admin)$/i.test(role);
+export const canAdmin=()=>!!accessToken && /^(administrator|admin)$/i.test(role);
 
 async function fetchJson(endpoint, options = {}) {
   try {
@@ -52,6 +53,13 @@ export const api = {
   // System & Meta
   getHealth: () => fetchJson('/health'),
   getSystemHealthDetail: () => fetchJson('/system/health-detail'),
+  getUsers: () => fetchJson('/auth/users'),
+  createUser: (payload) =>
+    fetchJson('/auth/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }),
   getModelInfo: () => fetchJson('/model-info'),
   getDataSummary: () => fetchJson('/data-summary'),
 
