@@ -19,6 +19,7 @@ import EmergencyTARP from './components/EmergencyTARP';
 import EnterprisePages from './components/EnterprisePages';
 import FloatingAssistant from './components/FloatingAssistant';
 import AdminPanel from './components/AdminPanel';
+import ResearchWorkspace from './components/ResearchWorkspace';
 import TrustControlRoom from './components/TrustControlRoom';
 import {
   Activity, AlertTriangle, BarChart3, Bell, Box, ChevronDown, CircleUserRound,
@@ -401,6 +402,7 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
     if (selectedModule === 'Alerts & History') return <EmergencyTARP targetSector={targetSector} setTargetSector={setTargetSector} sectors={sectors} activeAlerts={activeAlerts} onRefreshAlerts={refreshTelemetry} onNavigateToModule={setSelectedModule} />;
     if (selectedModule === 'System Health') return <AdminPanel mode="health" />;
     if (selectedModule === 'User Management') return <AdminPanel mode="users" />;
+    if (selectedModule === 'Research & Validation') return <ResearchWorkspace />;
     return <EnterprisePages page={selectedModule} sectors={sectors} onNavigate={navigate} />;
   };
   return (
