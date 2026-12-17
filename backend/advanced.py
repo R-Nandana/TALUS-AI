@@ -169,7 +169,7 @@ def parse_assistant(
         else:
             text = "No current sector record meets the review triggers in the retrieved application data."
         intent = "engineering_review"
-    elif "highest predicted risk" in q or "highest risk" in q or "most critical" in q:
+    elif "highest predicted risk" in q:
         ranked = sorted(sectors, key=lambda s: (-float(s.get("ml_risk_probability", 0) or 0), s.get("sector_id", "")))
         s = ranked[0] if ranked else {}
         text = (
