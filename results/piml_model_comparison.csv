@@ -1,0 +1,5 @@
+model,accuracy,macro_f1,weighted_f1,critical_recall,brier_score,ece,physics_monotonicity_consistency
+1_Physics_Only_FoS,0.7417,0.6423,0.7424,0.9061,0.4168,0.1498,0.9983
+2_Conventional_ML_No_FoS,0.825,0.7709,0.8266,0.8863,0.2794,0.029,0.9183
+3_Existing_Physics_Plus_ML,0.8567,0.7978,0.8579,0.9007,0.2339,0.0262,0.9358
+4_TALUS3_Monotonic_PIML,0.8725,0.8156,0.8716,0.9386,0.1802,0.0132,1.0

@@ -1,0 +1,38 @@
+{
+  "dataset_name": "Groundwater and landslide displacement records of the Eggerberg slope (Gradenbach)",
+  "zenodo_record_id": "21033260",
+  "doi": "10.5281/zenodo.21033260",
+  "license": "CC-BY-4.0",
+  "citation": "Hagen, K., Zieher, T., Stary, U., Lang, E., Riedl, S., Priesch, G., Pichler, J., & Rojacher, J. (2026). Groundwater and landslide displacement records of the Eggerberg slope (Gradenbach landslide, Carinthia, Austria) (v1). Zenodo. https://doi.org/10.5281/zenodo.21033260",
+  "domain_notes": "Natural alpine deep-seated rock slide (Austria). Contains real field data gaps (1995-1999), an extensometer zero-reset discontinuity after the gap, and 9999 sentinel values.",
+  "files": [
+    {
+      "filename": "readme.txt",
+      "url": "https://zenodo.org/api/records/21033260/files/readme.txt/content",
+      "bytes": 5339,
+      "sha256": "F9FA1F988CF1D3BA252C3020632959D7FD961B25C80807CA890E7A8E43AE5EB4",
+      "cached": false
+    },
+    {
+      "filename": "GRD_EXT.csv",
+      "url": "https://zenodo.org/api/records/21033260/files/GRD_EXT.csv/content",
+      "bytes": 249489,
+      "sha256": "D858D01323F668A7346EC6B6DB3F29B11DFFB368177A141B69DCF089D0F76DC0",
+      "cached": false
+    },
+    {
+      "filename": "GRD-BW-8.csv",
+      "url": "https://zenodo.org/api/records/21033260/files/GRD-BW-8.csv/content",
+      "bytes": 40600,
+      "sha256": "B7E5186DDF26D7ED24FF5BEBA86FE1821BB8108318E3BFDA3F8BA1213AF56AAA",
+      "cached": false
+    },
+    {
+      "filename": "GRD-BW-15.csv",
+      "url": "https://zenodo.org/api/records/21033260/files/GRD-BW-15.csv/content",
+      "bytes": 41175,
+      "sha256": "FFD174AD184E0D386C34EF7F6451FE89D4A34D8C660AC3312A2F02FC357C9015",
+      "cached": false
+    }
+  ]
+}

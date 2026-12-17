@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: talus-ai
+    runtime: docker
+    branch: feature/mission-workspace
+    dockerfilePath: ./Dockerfile.backend
+    plan: free
+    autoDeployTrigger: off
+    healthCheckPath: /api/health
+    envVars:
+      - key: TALUS_ENTRYPOINT
+        value: backend.render_app:app
+      - key: TALUS_AUTH_ENABLED
+        value: "true"
+      - key: TALUS_AUTH_SECRET
+        generateValue: true
+      - key: TALUS_ADMIN_USERNAME
+        value: admin
+      - key: TALUS_ADMIN_PASSWORD
+        sync: false
+      - key: TALUS_YOLO_ENABLED
+        value: "false"

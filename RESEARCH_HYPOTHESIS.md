@@ -1,0 +1,19 @@
+# RESEARCH HYPOTHESIS
+
+## 1. Central Research Hypothesis
+
+> **Primary Hypothesis ($H_1$):**  
+> Replacing a conventional unguarded machine-learning slope-risk pipeline with a **Trust-Aware, Physics-Informed, and Conformal-Abstaining Architecture**—combining cross-sensor fault disambiguation ($r_s \in [0, 1]$), Kalman cleaning, fault-augmented calibration, Monte Carlo sensor uncertainty propagation, monotonic ordinal physics constraints, and confidence-aware abstention—**significantly reduces probability error (Brier score), improves calibration (ECE), prevents catastrophic accuracy collapse under multi-mode sensor faults, and eliminates storm- vs. fault-driven temporal false alarms** while accurately abstaining (`SENSOR_HOLD`) when instrumentation evidence is inadequate.
+
+*(Operational Null Hypothesis $H_0$: Across identical out-of-fold splits and controlled fault conditions, TALUS 3.0 shows zero statistically significant improvement in per-sample Brier score or classification accuracy over conventional ordinary baseline `Model A` or cleaned-only baseline `Model B`.)*
+
+---
+
+## 2. Testable Sub-Hypotheses & Empirical Verdicts
+
+| ID | Testable Statement | Experimental Protocol | Actual Measured Outcome (`p`-values / Metrics) | Verdict |
+|---|---|---|---|---|
+| **$H_{1a}$** | Cross-sensor hydro-kinematic + Kalman/CUSUM scoring detects instrumentation faults while separating coherent environmental storms from faults. | 135 synthetic windows (`evaluate_sensor_trust.py`) + real Gradenbach CC-BY-4.0 monitoring (`evaluate_real_world_gradenbach.py`). | **Synthetic:** F1 `1.0000`, env-event FP `0.0000` (vs. `1.0000` env-FP for Global/Rolling MAD & IForest). **Real Gradenbach:** `UNTRUSTED` (`0.1629`) on 1999 reset, `TRUSTED` (`1.00`) on clean 2005 borehole; **failed zero-shot** on 24 multi-year seasonal snowmelt windows (`0.9583` clean FP without site recalibration). | **Partially Supported** (validated under matching regime + real resets; site adaptation needed cross-domain) |
+| **$H_{1b}$** | Trust-aware calibrated inference (`Model C/D`) achieves significantly lower Brier score and higher accuracy than raw (`Model A`) and cleaned-only (`Model B`) baselines under 10 stress, Group-CV, and storm-OOD conditions. | 5-fold Stratified CV (Conds 1–8), 5-fold `GroupKFold` (Cond 9), storm OOD holdout (Cond 10), Wilcoxon signed-rank + McNemar tests (`evaluate_rigorous_suite.py`). | Rejects $H_0$ ($p < 10^{-11}$ Wilcoxon Brier across all 10 conditions): pooled fault Brier **`0.2577`** vs. Model A **`0.5353`** and Model B **`0.3167`**; Condition 10 storm-OOD Acc **`0.8657`** vs. A/B **`0.7527`** ($p = 5.12 \times 10^{-12}$ Wilcoxon, $p = 9 \times 10^{-6}$ McNemar). Under severe `sudden_drift`, Acc improves only modestly (`0.7092 -> 0.7317`) and conformal coverage drops to `82.83%`. | **Supported** (with honest `sudden_drift` caveat) |
+| **$H_{1c}$** | Monotonic ordinal cumulative-link PIML (`MonotonicOrdinalPIMLClassifier`) eliminates geotechnical directionality violations relative to unconstrained ML. | 5-fold OOF comparison + directional counterfactual perturbation audit (`evaluate_piml_and_temporal.py`). | Monotonicity consistency: **`1.0000`** vs. `0.9183` (no-FoS ML) and `0.9358` (existing Physics+ML); ECE improved `0.0262 -> 0.0132`, Brier `0.2339 -> 0.1802`. | **Supported** (on synthetic repository benchmark) |
+| **$H_{1d}$** | Trust-gated temporal screening reduces transient-storm and sensor-fault false alarms relative to static thresholds and raw CUSUM without losing progressive-failure recall. | Strictly causal walk-forward evaluation across 60 synthetic episodes (`evaluate_piml_and_temporal.py`). | Precision **`1.0000`**, Recall **`1.0000`**, Storm/Fault FA **`0.0000`** (vs. `0.5000`/`0.3409` precision for static threshold / raw CUSUM), at an intentional mean delay increase from `5.67`–`19.33` to `21.20` steps. | **Supported** (clear precision vs. latency tradeoff) |

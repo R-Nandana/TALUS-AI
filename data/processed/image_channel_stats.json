@@ -1,0 +1,17 @@
+{
+  "channel_mean_rgb": [
+    0.4648,
+    0.3942,
+    0.327
+  ],
+  "channel_std_rgb": [
+    0.2309,
+    0.2103,
+    0.1909
+  ],
+  "image_size": [
+    128,
+    128
+  ],
+  "computed_on": "train_split_only"
+}

@@ -1,0 +1,5 @@
+detector,accuracy,precision,recall,f1_score,env_event_false_fault_rate,tp,fp,fn,tn
+Global MAD Baseline,0.7704,0.8491,0.8571,0.8531,1.0,90,16,15,14
+Rolling-Window MAD,0.6815,0.8229,0.7524,0.7861,1.0,79,17,26,13
+Isolation Forest (Unsupervised),0.437,0.7377,0.4286,0.5422,1.0,45,16,60,14
+TALUS 3.0 Sensor Trust Engine,1.0,1.0,1.0,1.0,0.0,105,0,0,30

@@ -1,0 +1,143 @@
+{
+  "published_physics_benchmarks": [
+    {
+      "benchmark_id": "BM-1",
+      "reference": "Skempton & DeLory (1957), Proc. 4th ICSMFE \u2014 Dry cohesionless infinite slope (c'=0, u=0)",
+      "method": "Infinite Slope (backend/physics.py)",
+      "expected_fos": 1.2584,
+      "computed_fos": 1.258,
+      "abs_error": 0.0004,
+      "tolerance": 0.002,
+      "passed": true
+    },
+    {
+      "benchmark_id": "BM-2",
+      "reference": "Skempton & DeLory (1957), Proc. 4th ICSMFE \u2014 Saturated parallel seepage (m=1, c'=0)",
+      "method": "Infinite Slope Parallel Seepage (backend/physics.py)",
+      "expected_fos": 0.9442,
+      "computed_fos": 0.9442,
+      "baseline_fos_match": 0.944,
+      "abs_error": 0.0,
+      "tolerance": 0.002,
+      "passed": true
+    },
+    {
+      "benchmark_id": "BM-3",
+      "reference": "Skempton & DeLory (1957) \u2014 Cohesive-frictional infinite slope (c'=12 kPa, m=0.5)",
+      "method": "Infinite Slope (backend/physics.py)",
+      "expected_fos": 1.0543,
+      "computed_fos": 1.0543,
+      "abs_error": 0.0,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    {
+      "benchmark_id": "BM-4",
+      "reference": "ACADS Example 1a (Donald & Giam, 1989; Giam & Donald, 1988) \u2014 Homogeneous 2H:1V slope, H=10m",
+      "method": "Bishop Simplified Circular Search (backend/research.py)",
+      "expected_fos": 1.0,
+      "computed_fos": 0.9964,
+      "janbu_uncorrected_fos": 0.962,
+      "critical_circle": {
+        "xc_m": 2.0,
+        "yc_m": 22.556,
+        "radius_m": 22.644,
+        "n_slices": 36
+      },
+      "abs_error": 0.0036,
+      "tolerance": 0.04,
+      "passed": true
+    },
+    {
+      "benchmark_id": "BM-5",
+      "reference": "Fredlund & Krahn (1977) / Bishop (1955) \u2014 Circular slice effective-stress monotonicity & Janbu conservatism",
+      "method": "Bishop Simplified vs. Uncorrected Janbu (backend/research.py)",
+      "expected_fos": "< 0.996 (dry Bishop), Janbu_uncorrected <= Bishop",
+      "computed_fos": 0.7475,
+      "janbu_uncorrected_fos": 0.7556,
+      "dry_bishop_fos": 0.9964,
+      "passed": true
+    }
+  ],
+  "piml_5fold_oof_comparison": [
+    {
+      "model": "1_Physics_Only_FoS",
+      "accuracy": 0.7417,
+      "macro_f1": 0.6423,
+      "weighted_f1": 0.7424,
+      "critical_recall": 0.9061,
+      "brier_score": 0.4168,
+      "ece": 0.1498,
+      "physics_monotonicity_consistency": 0.9983
+    },
+    {
+      "model": "2_Conventional_ML_No_FoS",
+      "accuracy": 0.825,
+      "macro_f1": 0.7709,
+      "weighted_f1": 0.8266,
+      "critical_recall": 0.8863,
+      "brier_score": 0.2794,
+      "ece": 0.029,
+      "physics_monotonicity_consistency": 0.9183
+    },
+    {
+      "model": "3_Existing_Physics_Plus_ML",
+      "accuracy": 0.8567,
+      "macro_f1": 0.7978,
+      "weighted_f1": 0.8579,
+      "critical_recall": 0.9007,
+      "brier_score": 0.2339,
+      "ece": 0.0262,
+      "physics_monotonicity_consistency": 0.9358
+    },
+    {
+      "model": "4_TALUS3_Monotonic_PIML",
+      "accuracy": 0.8725,
+      "macro_f1": 0.8156,
+      "weighted_f1": 0.8716,
+      "critical_recall": 0.9386,
+      "brier_score": 0.1802,
+      "ece": 0.0132,
+      "physics_monotonicity_consistency": 1.0
+    }
+  ],
+  "temporal_early_warning_walk_forward": [
+    {
+      "detector": "Static_Velocity_Threshold",
+      "episodes_total": 60,
+      "event_recall": 1.0,
+      "precision": 0.5,
+      "f1_score": 0.6667,
+      "false_alarm_rate_non_failure": 0.3333,
+      "transient_storm_false_alarms": 0.0,
+      "sensor_fault_false_alarms": 1.0,
+      "mean_warning_lead_steps": 15.67,
+      "mean_detection_delay_steps": 19.33
+    },
+    {
+      "detector": "Raw_CUSUM_Velocity",
+      "episodes_total": 60,
+      "event_recall": 1.0,
+      "precision": 0.3409,
+      "f1_score": 0.5085,
+      "false_alarm_rate_non_failure": 0.6444,
+      "transient_storm_false_alarms": 1.0,
+      "sensor_fault_false_alarms": 0.9333,
+      "mean_warning_lead_steps": 29.33,
+      "mean_detection_delay_steps": 5.67
+    },
+    {
+      "detector": "TALUS3_Trust_Gated_Temporal",
+      "episodes_total": 60,
+      "event_recall": 1.0,
+      "precision": 1.0,
+      "f1_score": 1.0,
+      "false_alarm_rate_non_failure": 0.0,
+      "transient_storm_false_alarms": 0.0,
+      "sensor_fault_false_alarms": 0.0,
+      "mean_warning_lead_steps": 13.8,
+      "mean_detection_delay_steps": 21.2
+    }
+  ],
+  "disclaimer": "PIML metrics come from the project's synthetic dataset (subject to synthetic label circularity). Temporal early-warning evaluation uses explicitly synthetic multi-sensor episodes; real mine time-to-failure is not claimed."
+}

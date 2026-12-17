@@ -1,0 +1,19 @@
+FROM node:24-bookworm-slim AS ui
+WORKDIR /ui
+COPY web/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN VITE_TALUS_API_URL=/api npm run build
+
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+RUN pip install --no-cache-dir 'fastapi>=0.115,<1' 'uvicorn[standard]>=0.30,<1' 'pydantic>=2,<3' \
+    numpy pandas scipy pillow scikit-image scikit-learn==1.9.1 joblib python-multipart reportlab 'psycopg[binary]' paho-mqtt requests
+COPY backend/ backend/
+COPY data/processed/ data/processed/
+COPY models/ models/
+COPY results/ results/
+COPY --from=ui /ui/dist web/dist
+EXPOSE 8000
+CMD ["sh","-c","exec uvicorn ${TALUS_ENTRYPOINT:-backend.main:app} --host 0.0.0.0 --port ${PORT:-8000}"]

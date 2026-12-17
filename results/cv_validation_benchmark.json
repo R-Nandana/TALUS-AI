@@ -1,0 +1,68 @@
+{
+  "phase": "Phase 9 Computer Vision Validation & Leakage Audit",
+  "part_a_material_classifier_audit": {
+    "dataset_type": "SYNTHETIC_PROCEDURAL_TEXTURES",
+    "train_rows": 256,
+    "heldout_test_rows": 64,
+    "legacy_mismatched_serving": {
+      "accuracy": 0.7188,
+      "macro_f1": 0.6683
+    },
+    "talus3_canonical_leak_free_serving": {
+      "accuracy": 0.9531,
+      "macro_f1": 0.9529
+    }
+  },
+  "part_b_structural_hazard_screening": {
+    "dataset_type": "SYNTHETIC_PROCEDURAL_STRUCTURAL_IMAGES",
+    "total_images": 80,
+    "crack_detection_comparison": {
+      "legacy_naive_edge_threshold": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "false_positive_on_intact_rock": 0.0
+      },
+      "talus3_morphological_screener": {
+        "precision": 0.4651,
+        "recall": 1.0,
+        "f1_score": 0.6349,
+        "false_positive_on_intact_rock": 0.0
+      }
+    },
+    "talus3_mean_scores_by_category": {
+      "intact_rock": {
+        "mean_crack_score": 0.0,
+        "mean_rockfall_score": 0.0,
+        "mean_deterioration_score": 0.0391,
+        "anomaly_flag_rate": 0.0
+      },
+      "linear_crack": {
+        "mean_crack_score": 0.8783,
+        "mean_rockfall_score": 0.0,
+        "mean_deterioration_score": 0.0508,
+        "anomaly_flag_rate": 1.0
+      },
+      "rockfall_debris": {
+        "mean_crack_score": 0.1776,
+        "mean_rockfall_score": 0.474,
+        "mean_deterioration_score": 0.3307,
+        "anomaly_flag_rate": 0.7
+      },
+      "wet_weathering": {
+        "mean_crack_score": 0.7167,
+        "mean_rockfall_score": 0.0,
+        "mean_deterioration_score": 0.3246,
+        "anomaly_flag_rate": 0.95
+      }
+    }
+  },
+  "public_dataset_audit_summary": {
+    "checked_datasets": [
+      "Landslide4Sense (Zenodo 10463239, CC-BY-4.0): 3GB Sentinel-2 satellite tiles; regional landslide scars, incompatible with close-range pit bench cracks.",
+      "CAS Landslide Dataset (Zenodo 10294997, CC-BY-NC-4.0): regional Planet/UAV satellite imagery; non-commercial license and regional scale mismatch.",
+      "Bridge Crack Dataset (Zenodo 17905739, CC-BY-4.0): civil bridge concrete surfaces, not lithological mine benches."
+    ],
+    "unvalidated_claim": "Real-world open-pit highwall crack, rockfall, and rock-mass field photography accuracy remains unvalidated."
+  }
+}

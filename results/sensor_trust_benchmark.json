@@ -1,0 +1,119 @@
+{
+  "experiment": "Phase 2 Sensor Fault Detection Benchmark (Synthetic Fault Injection)",
+  "total_cases": 135,
+  "detector_comparison": [
+    {
+      "detector": "Global MAD Baseline",
+      "accuracy": 0.7704,
+      "precision": 0.8491,
+      "recall": 0.8571,
+      "f1_score": 0.8531,
+      "env_event_false_fault_rate": 1.0,
+      "tp": 90,
+      "fp": 16,
+      "fn": 15,
+      "tn": 14
+    },
+    {
+      "detector": "Rolling-Window MAD",
+      "accuracy": 0.6815,
+      "precision": 0.8229,
+      "recall": 0.7524,
+      "f1_score": 0.7861,
+      "env_event_false_fault_rate": 1.0,
+      "tp": 79,
+      "fp": 17,
+      "fn": 26,
+      "tn": 13
+    },
+    {
+      "detector": "Isolation Forest (Unsupervised)",
+      "accuracy": 0.437,
+      "precision": 0.7377,
+      "recall": 0.4286,
+      "f1_score": 0.5422,
+      "env_event_false_fault_rate": 1.0,
+      "tp": 45,
+      "fp": 16,
+      "fn": 60,
+      "tn": 14
+    },
+    {
+      "detector": "TALUS 3.0 Sensor Trust Engine",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "env_event_false_fault_rate": 0.0,
+      "tp": 105,
+      "fp": 0,
+      "fn": 0,
+      "tn": 30
+    }
+  ],
+  "talus_3_per_scenario": {
+    "normal": {
+      "count": 15,
+      "flagged": 0,
+      "mean_reliability": 1.0,
+      "flag_rate": 0.0,
+      "mean_min_sensor_reliability": 1.0
+    },
+    "genuine_storm_creep": {
+      "count": 15,
+      "flagged": 0,
+      "mean_reliability": 1.0,
+      "flag_rate": 0.0,
+      "mean_min_sensor_reliability": 1.0
+    },
+    "burst_missing": {
+      "count": 15,
+      "flagged": 15,
+      "mean_reliability": 0.5822,
+      "flag_rate": 1.0,
+      "mean_min_sensor_reliability": 0.3373
+    },
+    "sudden_spike": {
+      "count": 15,
+      "flagged": 15,
+      "mean_reliability": 0.6948,
+      "flag_rate": 1.0,
+      "mean_min_sensor_reliability": 0.5158
+    },
+    "sensor_drift": {
+      "count": 15,
+      "flagged": 15,
+      "mean_reliability": 0.7704,
+      "flag_rate": 1.0,
+      "mean_min_sensor_reliability": 0.6379
+    },
+    "noise_burst": {
+      "count": 15,
+      "flagged": 15,
+      "mean_reliability": 0.4961,
+      "flag_rate": 1.0,
+      "mean_min_sensor_reliability": 0.2007
+    },
+    "stuck_sensor": {
+      "count": 15,
+      "flagged": 15,
+      "mean_reliability": 0.6655,
+      "flag_rate": 1.0,
+      "mean_min_sensor_reliability": 0.4694
+    },
+    "implausible_value": {
+      "count": 15,
+      "flagged": 15,
+      "mean_reliability": 0.873,
+      "flag_rate": 1.0,
+      "mean_min_sensor_reliability": 0.54
+    },
+    "cross_sensor_conflict": {
+      "count": 15,
+      "flagged": 15,
+      "mean_reliability": 0.4193,
+      "flag_rate": 1.0,
+      "mean_min_sensor_reliability": 0.1496
+    }
+  }
+}

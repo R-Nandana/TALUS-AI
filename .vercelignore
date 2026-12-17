@@ -1,0 +1,11 @@
+web/node_modules
+web/dist
+data/raw
+TALUS
+frontend
+notebooks
+results
+yolov8n.pt
+**/__pycache__
+*.db
+.venv

@@ -1,0 +1,110 @@
+{
+  "dataset_doi": "10.5281/zenodo.21033260",
+  "license": "CC-BY-4.0",
+  "dataset_role": "Real-world alpine landslide borehole + extensometer validation (Sensor Trust & Hydro-Kinematic Consistency)",
+  "unvalidated_gaps": [
+    "Open-pit mine 4-class TARP risk labels and Factor of Safety classification remain unvalidated on external mine ground truth.",
+    "Dynamic blasting vibration (recent_blasting / blast_intensity) does not exist in natural alpine Gradenbach telemetry."
+  ],
+  "part_a_real_anomaly_audit": {
+    "real_sentinel_9999_audit": {
+      "window_start": "1980-01-16",
+      "window_end": "1981-02-17",
+      "sentinel_rows_in_window": 2,
+      "trusted": true,
+      "network_status": "TRUSTED",
+      "overall_reliability": 0.9287,
+      "detected_issues": [
+        "groundwater_level: Missing/sentinel readings: 2/24 (max consecutive gap: 2)"
+      ]
+    },
+    "real_extensometer_reset_audit": {
+      "reset_date": "1999-02-09",
+      "raw_jump_cm": -288.1,
+      "trusted": false,
+      "network_status": "UNTRUSTED",
+      "overall_reliability": 0.1629,
+      "detected_issues": [
+        "displacement_mm: Physically implausible values outside [0.0, 2000.0] (16 samples)",
+        "displacement_mm: Sudden abnormal spike(s) detected (2 samples, max |z|=5.2)",
+        "displacement_mm: Uncorroborated sensor drift detected (CUSUM=6.6)",
+        "deformation_rate_mm_day: Stuck sensor detected (14 identical consecutive readings)",
+        "deformation_rate_mm_day: Excessive measurement noise/instability (8.5x baseline)",
+        "deformation_rate_mm_day: Sudden abnormal spike(s) detected (5 samples, max |z|=23.9)",
+        "deformation_rate_mm_day: Uncorroborated sensor drift detected (CUSUM=8.7)"
+      ]
+    },
+    "real_clean_borehole_audit": {
+      "window_start": "2005-01-05",
+      "window_end": "2005-06-15",
+      "trusted": true,
+      "network_status": "TRUSTED",
+      "overall_reliability": 1.0,
+      "detected_issues": []
+    }
+  },
+  "part_b_real_baseline_fault_injection": {
+    "train_clean_windows": 10,
+    "eval_windows_count": 24,
+    "total_cases": 168,
+    "detector_comparison": [
+      {
+        "detector": "Global MAD Baseline",
+        "accuracy": 0.7857,
+        "precision": 0.9219,
+        "recall": 0.8194,
+        "f1_score": 0.8676,
+        "tp": 118,
+        "fp": 10,
+        "fn": 26,
+        "tn": 14,
+        "clean_real_false_fault_rate": 0.4167
+      },
+      {
+        "detector": "Rolling-Window MAD",
+        "accuracy": 0.8333,
+        "precision": 0.8867,
+        "recall": 0.9236,
+        "f1_score": 0.9048,
+        "tp": 133,
+        "fp": 17,
+        "fn": 11,
+        "tn": 7,
+        "clean_real_false_fault_rate": 0.7083
+      },
+      {
+        "detector": "Isolation Forest (Unsupervised)",
+        "accuracy": 0.2381,
+        "precision": 0.9444,
+        "recall": 0.1181,
+        "f1_score": 0.2099,
+        "tp": 17,
+        "fp": 1,
+        "fn": 127,
+        "tn": 23,
+        "clean_real_false_fault_rate": 0.0417
+      },
+      {
+        "detector": "TALUS 3.0 Sensor Trust Engine",
+        "accuracy": 0.8631,
+        "precision": 0.8623,
+        "recall": 1.0,
+        "f1_score": 0.926,
+        "tp": 144,
+        "fp": 23,
+        "fn": 0,
+        "tn": 1,
+        "clean_real_false_fault_rate": 0.9583
+      }
+    ],
+    "talus3_mean_reliability_by_mode": {
+      "clean_real": 0.5183,
+      "burst_missing": 0.3995,
+      "sudden_spike": 0.4872,
+      "sensor_drift": 0.4676,
+      "noise_burst": 0.2812,
+      "stuck_sensor": 0.4397,
+      "cross_sensor_conflict": 0.348
+    }
+  }
+}
