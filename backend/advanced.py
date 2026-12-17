@@ -85,8 +85,21 @@ def resolve_alert(alert_id: int):
         return dict(row) if row else None
 
 
-def parse_assistant(query: str, sectors: list[dict[str, Any]], alerts: list[dict[str, Any]]):
+def parse_assistant(
+    query: str,
+    sectors: list[dict[str, Any]],
+    alerts: list[dict[str, Any]],
+    history: list[dict[str, Any]] | None = None,
+    selected_sector: str | None = None,
+):
     q = (query or "").lower().strip()
+    import re
+    sector_matches = [m.replace(" ", "").upper() for m in re.findall(r"\bs\s*\d+\b", q, re.I)]
+    selected_sector = (selected_sector or sector_matches[0] if sector_matches else "").upper()
+    sector_record = next(
+        (s for s in sectors if str(s.get("sector_id", "")).upper() == selected_sector),
+        {},
+    )
     if not q or q in ["", "none", "null"]:
         return {
             "intent": "idle",
@@ -125,13 +138,118 @@ def parse_assistant(query: str, sectors: list[dict[str, Any]], alerts: list[dict
     elif any(w in q for w in ["worker", "precaution", "what should", "safety action", "evacuate", "ppe"]):
         text = "Under mining TARP rules: 1. Restrict all personnel entry to Level 2 and Level 3 sectors. 2. Halt crest loading and secondary blasting immediately. 3. Verify real-time slope radar and piezometer readings. 4. Require mandatory Level 2 PPE (high-visibility vest, hard hat, two-way UHF radio, steel-toe boots). 5. All operational clearances require geotechnical engineer sign-off."
         intent = "worker_precautions"
-    # 4. Most Critical Sector
+    # 4. Engineering review and highest predicted risk
+    elif "engineering review" in q or "requires review" in q:
+        review = [
+            s for s in sectors
+            if s.get("abstained")
+            or float(s.get("overall_data_reliability", 1.0) or 1.0) < 0.75
+            or s.get("ml_risk_label") in {"High", "Critical"}
+        ]
+        if review:
+            review.sort(key=lambda s: (not s.get("abstained"), -float(s.get("ml_risk_probability", 0) or 0)))
+            s = review[0]
+            text = (
+                f"Sector {s.get('sector_id')} currently requires engineering review. "
+                f"Recorded risk is {s.get('ml_risk_label', 'unknown')} with "
+                f"{float(s.get('ml_risk_probability', 0) or 0) * 100:.1f}% model probability. "
+                "This is a decision-support result, not an autonomous safety clearance."
+            )
+        else:
+            text = "No current sector record meets the review triggers in the retrieved application data."
+        intent = "engineering_review"
+    elif "highest predicted risk" in q or "highest risk" in q or "most critical" in q:
+        ranked = sorted(sectors, key=lambda s: (-float(s.get("ml_risk_probability", 0) or 0), s.get("sector_id", "")))
+        s = ranked[0] if ranked else {}
+        text = (
+            f"Sector {s.get('sector_id', 'unknown')} has the highest predicted risk in the retrieved records "
+            f"({float(s.get('ml_risk_probability', 0) or 0) * 100:.1f}% model probability, "
+            f"{s.get('ml_risk_label', 'unknown')} classification)."
+        )
+        intent = "highest_predicted_risk"
+    elif "current factor of safety" in q or "current fos" in q:
+        if sector_record:
+            text = (
+                f"Sector {selected_sector} has a current Factor of Safety of "
+                f"{float(sector_record.get('factor_of_safety', 0) or 0):.2f} "
+                f"in the retrieved application record."
+            )
+        else:
+            text = "Select a sector or include a sector ID to retrieve its current Factor of Safety."
+        intent = "current_factor_of_safety"
+    elif "unreliable sensor" in q or "sensor is unreliable" in q or "which sensor" in q:
+        reliabilities = sector_record.get("individual_sensor_reliability", {}) or {}
+        unreliable = sorted(
+            ((name, float(score)) for name, score in reliabilities.items()),
+            key=lambda item: item[1],
+        )
+        if unreliable:
+            name, score = unreliable[0]
+            text = (
+                f"The least reliable sensor for Sector {selected_sector} is {name.replace('_', ' ')} "
+                f"at {score * 100:.1f}% reliability."
+            )
+        else:
+            text = "No per-sensor reliability record is available for the selected sector."
+        intent = "sensor_reliability"
+    elif "evidence supports" in q or "supporting evidence" in q:
+        contributors = sector_record.get("top_contributors", []) or []
+        evidence = ", ".join(str(c.get("feature", "")) for c in contributors[:4] if c.get("feature"))
+        if sector_record:
+            text = (
+                f"Sector {selected_sector} is supported by the retrieved record: "
+                f"{sector_record.get('ml_risk_label', 'unknown')} risk, "
+                f"FoS {float(sector_record.get('factor_of_safety', 0) or 0):.2f}, "
+                f"deformation {float(sector_record.get('deformation_rate_mm_day', 0) or 0):.1f} mm/day, "
+                f"and pore pressure {float(sector_record.get('pore_pressure_kpa', 0) or 0):.1f} kPa."
+            )
+            if evidence:
+                text += f" Top feature contributors: {evidence}."
+        else:
+            text = "Select a sector or include a sector ID to retrieve supporting evidence."
+        intent = "prediction_evidence"
+    elif "compare" in q and len(sector_matches) >= 2:
+        left = next((s for s in sectors if str(s.get("sector_id", "")).upper() == sector_matches[0]), {})
+        right = next((s for s in sectors if str(s.get("sector_id", "")).upper() == sector_matches[1]), {})
+        if left and right:
+            text = (
+                f"{sector_matches[0]}: {left.get('ml_risk_label', 'unknown')} risk, "
+                f"FoS {float(left.get('factor_of_safety', 0) or 0):.2f}, "
+                f"{float(left.get('ml_risk_probability', 0) or 0) * 100:.1f}% model probability. "
+                f"{sector_matches[1]}: {right.get('ml_risk_label', 'unknown')} risk, "
+                f"FoS {float(right.get('factor_of_safety', 0) or 0):.2f}, "
+                f"{float(right.get('ml_risk_probability', 0) or 0) * 100:.1f}% model probability."
+            )
+        else:
+            text = "Both requested sectors are not available in the retrieved application records."
+        intent = "sector_comparison"
+    elif "model limitations" in q or "limitations" in q:
+        text = (
+            "The model is trained on synthetic data and is not field-validated. "
+            "The physics is an infinite-slope screening model, and trust-aware, "
+            "uncertainty, and temporal outputs are experimental. Qualified "
+            "geotechnical review is required for operational decisions."
+        )
+        intent = "model_limitations"
+    elif "historical" in q or "risk trend" in q or "historical trend" in q:
+        if history:
+            labels = [str(r.get("ml_risk_label", "Unknown")) for r in history[-10:]]
+            fos = [float(r.get("factor_of_safety", 0) or 0) for r in history[-10:]]
+            text = (
+                f"Historical trend for {selected_sector}: {len(history)} retrieved readings. "
+                f"Latest risk label is {labels[-1]} and latest FoS is {fos[-1]:.2f}. "
+                f"Oldest-to-newest FoS values: {', '.join(f'{value:.2f}' for value in fos)}."
+            )
+        else:
+            text = "No historical readings are available for the selected sector."
+        intent = "historical_trends"
+    # 5. Most Critical Sector (backward-compatible phrase)
     elif any(w in q for w in ["most critical", "highest risk", "worst sector", "critical sector", "danger sector"]):
         ranked = sorted(sectors, key=lambda s: (s.get("ml_risk_label") != "Critical", -float(s.get("ml_risk_probability", 0))))
         s = ranked[0] if ranked else {}
         text = f"Sector {s.get('sector_id', 'unknown')} is the most critical monitoring zone. It is evaluated as {s.get('ml_risk_label', 'unknown')} risk with a physics Factor of Safety of {float(s.get('factor_of_safety', 0)):.2f} and {float(s.get('ml_risk_probability', 0))*100:.1f}% model probability."
         intent = "most_critical"
-    # 5. Overall Mine Status
+    # 6. Overall Mine Status
     elif any(w in q for w in ["overall", "mine status", "status of mine", "summary", "how is the mine"]):
         high = sum(s.get("ml_risk_label") in ("High", "Critical") for s in sectors)
         critical = sum(s.get("ml_risk_label") == "Critical" for s in sectors)
@@ -139,7 +257,7 @@ def parse_assistant(query: str, sectors: list[dict[str, Any]], alerts: list[dict
         mean_fos = np.mean(fos_vals) if fos_vals else 1.5
         text = f"The mine control room is tracking {len(sectors)} telemetry sectors. Mean pit Factor of Safety is {mean_fos:.2f}. There are {high} sectors under elevated watch, with {critical} in Critical condition."
         intent = "overall_status"
-    # 6. What-if Questions
+    # 7. What-if Questions
     elif any(w in q for w in ["what if", "what happens if", "if rainfall", "if pore pressure"]):
         import re
         r_match = re.search(r"rainfall.*?(\d+)", q)
@@ -153,7 +271,7 @@ def parse_assistant(query: str, sectors: list[dict[str, Any]], alerts: list[dict
         else:
             text = "In what-if scenarios: Elevated rainfall and pore pressure reduce effective stress, while blast vibrations add pseudostatic shear driving stress. Both accelerate slope failure risk."
         intent = "what_if_scenario"
-    # 7. Geotechnical Viva Questions
+    # 8. Geotechnical Viva Questions
     elif any(w in q for w in ["what is factor of safety", "define fos", "factor of safety formula"]):
         text = "Factor of Safety (FoS) is the ratio of available resisting shear strength (from cohesion and effective friction) to mobilized shear driving stress. FoS below 1.0 represents physical failure; FoS between 1.0 and 1.3 is marginally stable; FoS above 1.5 is standard operating design."
         intent = "viva_fos"
@@ -163,7 +281,7 @@ def parse_assistant(query: str, sectors: list[dict[str, Any]], alerts: list[dict
     elif any(w in q for w in ["why accuracy", "why not accuracy", "imbalance"]):
         text = "Accuracy is misleading because the dataset has severe class imbalance: Critical has 554 records and High has 405, while Low has only 30. A naive model predicting only majority classes achieves 80 percent accuracy with zero recall on safe slopes. We rely on Stratified 5-Fold Macro-F1."
         intent = "viva_ml_imbalance"
-    # 7b. Additional Viva / Geotechnical / AI Concepts
+    # 8b. Additional Viva / Geotechnical / AI Concepts
     elif "leakage" in q:
         text = "Factor of Safety is not target leakage; it is an established domain physics prior (Physics-Informed ML). In our ablation study, removing FoS still achieves strong Macro-F1 (0.802) using only raw sensor features, proving telemetry holds independent predictive power."
         intent = "viva_leakage"
@@ -195,7 +313,16 @@ def parse_assistant(query: str, sectors: list[dict[str, Any]], alerts: list[dict
         else:
             text = "All active miners are currently located in safe operating zones outside exclusion perimeters."
         intent = "worker_safety_query"
-    # 8. Navigation Intents & Module Names
+    # 9. Navigation Intents & Module Names
+    elif "open simulation lab" in q or "open the simulation lab" in q:
+        text = "Opening the Simulation Lab."
+        return {
+            "intent": "navigation",
+            "text": text,
+            "speak": text,
+            "navigation_target": "Scenario Simulator",
+            "action": {"type": "navigate", "target": "Scenario Simulator"},
+        }
     elif any(w in q for w in ["go to", "open", "switch to", "show", "navigate", "take me to", "display", "change to"]) or any(m.lower() in q for m in ["command center", "sector analysis", "hazard simulator", "worker safety", "ai vision", "adaptive ml", "emergency"]):
         nav_target = None
         if any(w in q for w in ["command", "overview", "summary", "center"]):
@@ -225,15 +352,15 @@ def parse_assistant(query: str, sectors: list[dict[str, Any]], alerts: list[dict
         else:
             text = "Available modules: Command Center, Sector Analysis, 3D Hazard Simulator, Worker Safety & Risk Zones, AI Vision & YOLO, Adaptive ML & TTA, Emergency & TARP."
             intent = "help_navigation"
-    # 9. Sleep command
+    # 10. Sleep command
     elif any(w in q for w in ["go to sleep", "sleep", "shut down", "stop", "disconnect", "silence"]):
         text = "TALUS put to sleep. Audio silenced."
         intent = "sleep"
-    # 10. Siren command
+    # 11. Siren command
     elif any(w in q for w in ["sound alarm", "siren", "trigger alarm", "emergency alarm", "sound siren"]):
         text = "Triggering emergency Level 3 evacuation siren and haptic alert."
         intent = "siren"
-    # 11. Specific Sector Queries (S1 to S10)
+    # 12. Specific Sector Queries (S1 to S10)
     else:
         import re
         m = re.search(r"\b(s\s*\d+)\b", q, re.I)

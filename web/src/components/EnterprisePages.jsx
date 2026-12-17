@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api, canWrite } from '../services/api';
+import { normalizeAssistantResponse } from '../services/assistant';
 import {
   Activity, AlertTriangle, BarChart3, BookOpen, Bot, Database,
   FileText, Layers3, Search, Settings, ShieldCheck
@@ -61,7 +62,7 @@ export default function EnterprisePages({ page, sectors = [], onNavigate }) {
     if (!question.trim()) return;
     setBusy(true);
     try {
-      setAnswer(await api.queryAssistant(question));
+      setAnswer(normalizeAssistantResponse(await api.queryAssistant(question)));
     } catch (e) {
       setAnswer({ response: `Backend unavailable: ${e.message}`, rule_based: true });
     } finally {
@@ -98,7 +99,7 @@ export default function EnterprisePages({ page, sectors = [], onNavigate }) {
               {answer ? (
                 <div className="chat-answer">
                   <div className="chat-role">TALUS · Rule-based assistant</div>
-                  <p>{answer.response || answer.answer || JSON.stringify(answer)}</p>
+                  <p>{answer.text}</p>
                 </div>
               ) : (
                 <div className="chat-empty">

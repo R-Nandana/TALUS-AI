@@ -291,6 +291,7 @@ from fastapi.responses import StreamingResponse, PlainTextResponse
 
 class AssistantQuery(BaseModel):
     query: str = Field(..., min_length=1, max_length=1000)
+    sector_id: str | None = Field(default=None, pattern=r"^S[A-Za-z0-9_-]+$")
 
 class AlertTestRequest(BaseModel):
     sector: str = Field(default="S4", pattern=r"^S[A-Za-z0-9_-]+$")
@@ -306,7 +307,13 @@ def assistant_query(request: AssistantQuery):
     try:
         sectors = get_latest_mine_overview()
         alerts = list_alerts(active_only=False)
-        return parse_assistant(request.query, sectors, alerts)
+        sector_id = (request.sector_id or "").upper()
+        if not sector_id:
+            import re
+            match = re.search(r"\b(s\s*\d+)\b", request.query, re.I)
+            sector_id = match.group(1).replace(" ", "").upper() if match else ""
+        history = get_sector_history(sector_id, 60) if sector_id else []
+        return parse_assistant(request.query, sectors, alerts, history=history, selected_sector=sector_id)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Assistant query failed: {exc}")
 

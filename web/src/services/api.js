@@ -183,11 +183,11 @@ export const api = {
   getAuditLogs: () => fetchJson('/auth/audit'),
 
   // Voice & Chat Assistant
-  queryAssistant: (query) =>
+  queryAssistant: (query, sectorId = null) =>
     fetchJson('/assistant/query', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query })
+      body: JSON.stringify({ query, sector_id: sectorId })
     }),
   transcribeWhisper: async (audioBlob, filename = 'speech.wav') => {
     const formData = new FormData();
