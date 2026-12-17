@@ -83,7 +83,7 @@ def decode_access_token(token: str) -> dict[str, Any]:
 
 def get_current_user(authorization: str | None = Header(default=None)) -> dict[str, str]:
     if os.getenv("TALUS_AUTH_ENABLED", "false").strip().lower() not in {"1", "true", "yes"}:
-        return {"username": "local-demo", "role": "Admin"}
+        return {"username": "local-demo", "role": "Administrator"}
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Bearer access token required.")
     try:

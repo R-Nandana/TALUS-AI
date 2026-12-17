@@ -229,7 +229,7 @@ def data_summary():
 @app.post("/predict", response_model=SectorPredictResponse)
 def predict_endpoint(
     request: SectorPredictRequest,
-    current_user: dict[str, str] = Depends(require_roles("Engineer", "Admin")),
+    current_user: dict[str, str] = Depends(require_roles("Engineer", "Administrator", "Admin")),
 ):
     try:
         result = predict_sector_risk(request.model_dump())
@@ -260,7 +260,7 @@ def predict_endpoint(
 @app.post("/predict/trust-aware", response_model=SectorPredictResponse, summary="Trust-aware prediction accepting raw/degraded sensor telemetry")
 def predict_trust_aware_endpoint(
     request: TrustAwarePredictRequest,
-    current_user: dict[str, str] = Depends(require_roles("Engineer", "Admin")),
+    current_user: dict[str, str] = Depends(require_roles("Engineer", "Administrator", "Admin")),
 ):
     try:
         result = predict_sector_risk(request.model_dump())
@@ -332,7 +332,7 @@ async def assistant_whisper(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=f"Whisper transcription failed: {exc}")
 
 @app.post("/demo/critical", summary="Run a clearly labeled severe S4 demo scenario")
-def demo_critical(current_user: dict[str, str] = Depends(require_roles("Engineer", "Admin"))):
+def demo_critical(current_user: dict[str, str] = Depends(require_roles("Engineer", "Administrator", "Admin"))):
     # Deliberately severe synthetic inputs for classroom demonstration only.
     payload = {"sector_id":"S4", "slope_height_m":120.0, "slope_angle_deg":65.0,
         "cohesion_kpa":15.0, "friction_angle_deg":20.0, "unit_weight_kn_m3":26.0,
@@ -360,7 +360,7 @@ def alerts_history():
 @app.post("/alerts/test", summary="Create a demo/test alert")
 def alerts_test(
     request: AlertTestRequest,
-    current_user: dict[str, str] = Depends(require_roles("Engineer", "Admin")),
+    current_user: dict[str, str] = Depends(require_roles("Engineer", "Administrator", "Admin")),
 ):
     alert, created = create_alert_with_status(request.sector.upper(), request.level, request.reason, request.demo)
     if created:
@@ -375,7 +375,7 @@ def alerts_test(
 def alerts_ack(
     alert_id: int,
     request: AlertAckRequest,
-    current_user: dict[str, str] = Depends(require_roles("Engineer", "Admin")),
+    current_user: dict[str, str] = Depends(require_roles("Engineer", "Administrator", "Admin")),
 ):
     result = acknowledge_alert(alert_id, request.acknowledged_by)
     if result is None:
@@ -386,7 +386,7 @@ def alerts_ack(
 @app.post("/alerts/{alert_id}/resolve", summary="Resolve an alert")
 def alerts_resolve(
     alert_id: int,
-    current_user: dict[str, str] = Depends(require_roles("Engineer", "Admin")),
+    current_user: dict[str, str] = Depends(require_roles("Engineer", "Administrator", "Admin")),
 ):
     result = resolve_alert(alert_id)
     if result is None:
@@ -398,7 +398,7 @@ def alerts_resolve(
 @app.post("/alerts/{alert_id}/review", summary="Move an acknowledged alert under review")
 def alerts_review(
     alert_id: int,
-    current_user: dict[str, str] = Depends(require_roles("Engineer", "Admin")),
+    current_user: dict[str, str] = Depends(require_roles("Engineer", "Administrator", "Admin")),
 ):
     result = mark_alert_under_review(alert_id)
     if result is None:
@@ -434,7 +434,7 @@ def auth_me(current_user: dict[str, str] = Depends(get_current_user)):
 @app.post("/auth/users", summary="Create a role-based TALUS user")
 def auth_create_user(
     request: CreateUserRequest,
-    current_user: dict[str, str] = Depends(require_roles("Admin")),
+    current_user: dict[str, str] = Depends(require_roles("Administrator", "Admin")),
 ):
     try:
         create_user(request.username, request.password, request.role, current_user["username"])
@@ -448,7 +448,7 @@ def auth_create_user(
 
 
 @app.get("/auth/users", summary="List TALUS usernames and roles")
-def auth_list_users(current_user: dict[str, str] = Depends(require_roles("Admin"))):
+def auth_list_users(current_user: dict[str, str] = Depends(require_roles("Administrator", "Admin"))):
     init_db()
     conn = get_db_connection()
     try:
@@ -463,7 +463,7 @@ def auth_list_users(current_user: dict[str, str] = Depends(require_roles("Admin"
 @app.get("/auth/audit", summary="Read authentication and user-action audit records")
 def auth_audit_log(
     limit: int = Query(100, ge=1, le=1000),
-    current_user: dict[str, str] = Depends(require_roles("Admin")),
+    current_user: dict[str, str] = Depends(require_roles("Administrator", "Admin")),
 ):
     init_db()
     conn = get_db_connection()
@@ -886,7 +886,7 @@ def sector_report(sector_id: str = Path(..., pattern=r"^S[A-Za-z0-9_-]+$")):
 
 
 @app.get("/shift-report.pdf", summary="Generate synthetic/demo shift handover report")
-def shift_report(current_user: dict[str, str] = Depends(require_roles("Viewer", "Engineer", "Admin"))):
+def shift_report(current_user: dict[str, str] = Depends(require_roles("Viewer", "Demo", "Engineer", "Administrator", "Admin"))):
     try:
         from reportlab.lib.pagesizes import letter
         from reportlab.pdfgen import canvas
