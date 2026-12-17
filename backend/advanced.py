@@ -77,6 +77,17 @@ def acknowledge_alert(alert_id: int, who: str = "Engineer"):
         return dict(row) if row else None
 
 
+def mark_alert_under_review(alert_id: int):
+    init_alerts()
+    with connection() as c:
+        c.execute(
+            "UPDATE alerts SET status='UNDER_REVIEW' WHERE id=? AND status='ACKNOWLEDGED'",
+            (alert_id,),
+        )
+        row = c.execute("SELECT * FROM alerts WHERE id=?", (alert_id,)).fetchone()
+        return dict(row) if row else None
+
+
 def resolve_alert(alert_id: int):
     init_alerts()
     with connection() as c:

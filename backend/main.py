@@ -27,7 +27,7 @@ from backend.database import (
     get_data_summary,
 )
 from backend.advanced import (
-    init_alerts, list_alerts, create_alert, create_alert_with_status, acknowledge_alert, resolve_alert,
+    init_alerts, list_alerts, create_alert, create_alert_with_status,     acknowledge_alert, mark_alert_under_review, resolve_alert,
     parse_assistant, monte_carlo_pof, time_to_failure, classify_material,
     get_simulated_workers, tornado_sensitivity, geotechnical_recommendations, model_drift_analysis
 )
@@ -393,6 +393,18 @@ def alerts_resolve(
         raise HTTPException(status_code=404, detail="Alert not found")
     record_audit_event(current_user["username"], "resolve_alert", str(alert_id))
     return {"resolved": True, "alert": result}
+
+
+@app.post("/alerts/{alert_id}/review", summary="Move an acknowledged alert under review")
+def alerts_review(
+    alert_id: int,
+    current_user: dict[str, str] = Depends(require_roles("Engineer", "Admin")),
+):
+    result = mark_alert_under_review(alert_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    record_audit_event(current_user["username"], "review_alert", str(alert_id))
+    return {"review_started": True, "alert": result}
 
 
 class LoginRequest(BaseModel):

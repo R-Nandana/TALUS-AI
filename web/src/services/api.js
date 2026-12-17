@@ -110,6 +110,10 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ acknowledged_by: acknowledgedBy })
     }),
+  markAlertUnderReview: (alertId) =>
+    fetchJson(`/alerts/${alertId}/review`, {
+      method: 'POST'
+    }),
   resolveAlert: (alertId) =>
     fetchJson(`/alerts/${alertId}/resolve`, {
       method: 'POST'

@@ -16,6 +16,8 @@ export default function EmergencyTARP({
   const [triggerCause, setTriggerCause] = useState("Radar velocity threshold exceeded (>25 mm/day)");
   const [alertSuccess, setAlertSuccess] = useState("");
   const [historyAlerts, setHistoryAlerts] = useState([]);
+  const [alertSearch, setAlertSearch] = useState('');
+  const [alertStatus, setAlertStatus] = useState('ALL');
 
   useEffect(() => {
     api.getAlertsHistory().then(res => {
@@ -31,13 +33,36 @@ export default function EmergencyTARP({
         setAlertSuccess('Drill saved on this device. No notification sent.');return;
       }
       const res = await api.triggerDemoAlert(targetSector, tarpTriggerLevel, triggerCause);
-      setAlertSuccess(`Dispatched TARP Alert #${res.alert?.id || 'TEST'} to Sector ${targetSector}!`);
+      setAlertSuccess(`Recorded server test alert #${res.alert?.id || 'TEST'} for Sector ${targetSector}. No external notification was sent.`);
       setTimeout(() => setAlertSuccess(""), 6000);
       onRefreshAlerts();
     } catch (e) {
       setAlertSuccess(`Could not record alert: ${e.message}`);
     }
   };
+
+  const handleAlertAction = async (alertId, action) => {
+    try {
+      if (action === 'acknowledge') await api.acknowledgeAlert(alertId);
+      if (action === 'review') await api.markAlertUnderReview(alertId);
+      if (action === 'resolve') await api.resolveAlert(alertId);
+      const response = await api.getAlertsHistory();
+      setHistoryAlerts(response.alerts || []);
+      onRefreshAlerts();
+      setAlertSuccess(`Alert #${alertId} updated.`);
+    } catch (e) {
+      setAlertSuccess(`Could not update alert: ${e.message}`);
+    }
+  };
+
+  const visibleAlerts = historyAlerts.filter((alert) => {
+    const status = alert.status || 'ACTIVE';
+    const matchesStatus = alertStatus === 'ALL'
+      || (alertStatus === 'OPEN' && status === 'ACTIVE')
+      || status === alertStatus;
+    const haystack = `${alert.id} ${alert.sector || alert.sector_id || ''} ${alert.reason || ''}`.toLowerCase();
+    return matchesStatus && haystack.includes(alertSearch.toLowerCase());
+  });
 
   const sectorList = sectors.map(s => s.sector_id).length > 0 
     ? sectors.map(s => s.sector_id) 
@@ -136,6 +161,26 @@ export default function EmergencyTARP({
             Server alert history
           </h3>
 
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+            <input
+              value={alertSearch}
+              onChange={(e) => setAlertSearch(e.target.value)}
+              className="st-input"
+              placeholder="Search alert ID, sector or evidence"
+              aria-label="Search server alerts"
+            />
+            <select
+              value={alertStatus}
+              onChange={(e) => setAlertStatus(e.target.value)}
+              className="st-select"
+              aria-label="Filter alert status"
+            >
+              {['ALL','OPEN','ACKNOWLEDGED','UNDER_REVIEW','RESOLVED'].map((status) => (
+                <option key={status} value={status}>{status.replace('_',' ')}</option>
+              ))}
+            </select>
+          </div>
+
           <div style={{ overflowX: 'auto' }}>
             <table className="st-dataframe">
               <thead>
@@ -149,7 +194,7 @@ export default function EmergencyTARP({
               </thead>
               <tbody>
                 {historyAlerts.length > 0 ? (
-                  historyAlerts.slice(0, 6).map((a, i) => (
+                  visibleAlerts.slice(0, 12).map((a, i) => (
                     <tr key={a.id || i}>
                       <td>#{a.id}</td>
                       <td><strong>{a.sector_id || a.sector}</strong></td>
@@ -163,11 +208,25 @@ export default function EmergencyTARP({
                       </td>
                       <td>{a.status || "ACTIVE"}</td>
                       <td style={{ fontSize: '0.76rem', color: '#cbd5e1' }}>{a.reason}</td>
+                      <td>
+                        {canWrite() && a.status !== 'RESOLVED' && (
+                          <button
+                            type="button"
+                            className="st-btn"
+                            onClick={() => handleAlertAction(
+                              a.id,
+                              a.status === 'ACTIVE' ? 'acknowledge' : a.status === 'ACKNOWLEDGED' ? 'review' : 'resolve'
+                            )}
+                          >
+                            {a.status === 'ACTIVE' ? 'Acknowledge' : a.status === 'ACKNOWLEDGED' ? 'Under Review' : 'Resolve'}
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
+                    <td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>
                       No prior alerts logged.
                     </td>
                   </tr>
