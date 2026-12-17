@@ -80,6 +80,8 @@ def test_research_rigor_summary_and_fixed_tta():
     assert body["human_review_required"] is True
     assert "sensor_trust" in body["benchmarks"]
     assert "rigorous_suite" in body["benchmarks"]
+    assert len(body["benchmarks"]) == 6
+    assert all(body["benchmarks"].values())
 
     tta = client.post("/simulate/tta?mine_key=mine_alpha")
     assert tta.status_code == 200

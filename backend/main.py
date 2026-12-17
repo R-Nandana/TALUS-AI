@@ -1,5 +1,6 @@
 """TALUS production-style FastAPI service."""
 from __future__ import annotations
+import json
 import os, sys, io, time, math, uuid, logging, asyncio, csv
 from collections import deque
 from datetime import datetime
@@ -1155,7 +1156,7 @@ def research_rigor_summary():
         if path.exists():
             try:
                 loaded[key] = json.loads(path.read_text(encoding="utf-8"))
-            except Exception:
+            except (OSError, ValueError):
                 loaded[key] = None
     return {
         "data_provenance": "Synthetic open-pit benchmarks paired with CC-BY-4.0 Gradenbach real-world alpine landslide telemetry and published geotechnical analytical benchmarks.",
