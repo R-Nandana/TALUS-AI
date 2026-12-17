@@ -8,7 +8,6 @@ import {
 const PAGE_COPY = {
   'Data Intelligence': { icon: Database, text: 'Explore synthetic TALUS records, distributions, missing values and sector-level statistics.' },
   'Risk Timeline': { icon: Activity, text: 'Trace historical risk changes, rainfall, deformation and Factor of Safety values.' },
-  'TALUS AI Copilot': { icon: Bot, text: 'Rule-based, offline mining and geotechnical evidence assistant.' },
   'Evidence Explorer': { icon: Search, text: 'Retrace predictions to telemetry, physics outputs, model metadata and research artifacts.' },
   'Advanced Analytics': { icon: BarChart3, text: 'Monte Carlo screening, sensitivity, response surfaces and temporal risk trajectories.' },
   'Model Performance': { icon: ShieldCheck, text: 'Held-out evaluation, cross-validation and four-model comparison.' },
