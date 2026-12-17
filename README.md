@@ -218,3 +218,22 @@ python scripts/smoke_test.py
 - User roles, authentication, audit-grade authorization, formal drift gates and validated mitigation-gain estimates are not production implementations.
 
 Read `docs/DEMO_RUNBOOK.md` for a five-minute presentation flow and `docs/VIVA_QA.md` for 30 viva questions.
+
+## TALUS AI 4.0 implementation status
+
+The `feature/talus-v4` branch consolidates the existing research prototype into
+one connected application:
+
+- Exactly nine primary modules plus secondary Research & Validation
+- Floating, sector-aware rule-based assistant
+- Trust-aware sensor fault simulation across nine scenarios
+- Idempotent authoritative server-side assessments
+- Alert lifecycle, search, filtering, and permission separation
+- Persistent assessment PDF and CSV reports
+- Demo, Engineer, Researcher, and Administrator roles
+- SQLite local development and PostgreSQL production support
+- React/Vite production build and FastAPI API validation
+
+See `PROJECT_AUDIT_V4.md`, `ARCHITECTURE.md`, `INSTALLATION.md`,
+`API_DOCUMENTATION.md`, `DEPLOYMENT.md`, `MODEL_CARD.md`, `TEST_REPORT.md`,
+`LIMITATIONS.md`, `RESEARCH_VALIDATION.md`, and `CHANGELOG.md`.

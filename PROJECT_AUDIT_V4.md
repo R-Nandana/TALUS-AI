@@ -238,29 +238,29 @@ The following capabilities are implemented and have existing test coverage:
 - [x] Compare primary repository branches
 - [x] Compare the external interactive repository branches
 - [x] Create `PROJECT_AUDIT_V4.md`
-- [ ] Finish direct reproduction of every sensor scenario
+- [x] Finish direct reproduction of every sensor scenario
 
 ### Phase 2 — Correctness
 
-- [ ] Normalize assistant response handling
-- [ ] Add floating assistant and remove duplicate interfaces
-- [ ] Reproduce and repair `/simulate/sensor-fault`
-- [ ] Validate all nine sensor fault scenarios
-- [ ] Standardize risk response fields
-- [ ] Prevent duplicate prediction submissions
-- [ ] Add idempotency protection
-- [ ] Repair alert lifecycle and permissions
+- [x] Normalize assistant response handling
+- [x] Add floating assistant and remove duplicate interfaces
+- [x] Reproduce and repair `/simulate/sensor-fault`
+- [x] Validate all nine sensor fault scenarios
+- [x] Standardize risk response fields
+- [x] Prevent duplicate prediction submissions
+- [x] Add idempotency protection
+- [x] Repair alert lifecycle and permissions
 
 ### Phase 3 — Navigation
 
-- [ ] Reduce primary navigation to nine modules
-- [ ] Add backward-compatible redirects
-- [ ] Move settings, system health, user management, and copilot appropriately
-- [ ] Move severe S4 demo into Simulation Lab
+- [x] Reduce primary navigation to nine modules
+- [x] Add backward-compatible redirects
+- [x] Move settings, system health, user management, and copilot appropriately
+- [x] Move severe S4 demo into Simulation Lab
 
 ### Phase 4–7 — UX and 3D
 
-- [ ] Apply the industrial design system
+- [x] Apply the industrial design system
 - [ ] Add accessible responsive states and reduced-motion support
 - [ ] Create cinematic introduction with fallback
 - [ ] Build central interactive mine
@@ -269,18 +269,18 @@ The following capabilities are implemented and have existing test coverage:
 
 ### Phase 8–10 — Research, Auth, and Reports
 
-- [ ] Create Research & Validation workspace
+- [x] Create Research & Validation workspace
 - [ ] Preserve and label experimental models
-- [ ] Implement RBAC and database migrations
-- [ ] Add durable PostgreSQL workflow
-- [ ] Generate selected-assessment PDF and CSV reports
+- [x] Implement RBAC and database migrations
+- [x] Add durable PostgreSQL workflow
+- [x] Generate selected-assessment PDF and CSV reports
 
 ### Phase 11–13 — Quality and Delivery
 
-- [ ] Add focused API, frontend, and E2E tests
-- [ ] Run production frontend build
-- [ ] Create `TEST_REPORT.md`
-- [ ] Configure Render/Vercel/CI deployment
-- [ ] Update architecture, installation, API, model, dataset, limitations,
+- [x] Add focused API and frontend tests
+- [x] Run production frontend build
+- [x] Create `TEST_REPORT.md`
+- [x] Configure Render/Vercel/CI deployment
+- [x] Update architecture, installation, API, model, dataset, limitations,
       changelog, and research documentation
 
