@@ -31,15 +31,45 @@ export default function App() {
   return <BrowserRouter><Application /></BrowserRouter>;
 }
 
-const APP_MODULES = [
-  'Executive Overview', 'Trust & Sensor Intelligence', 'Mine Control Room', '3D Mine Digital Twin', 'Sector Intelligence',
-  'Risk Analysis', 'Data Intelligence', 'Geological Materials', 'Risk Timeline',
-  'TALUS AI Copilot', 'Evidence Explorer', 'Scenario Simulator', 'Advanced Analytics',
-  'Alert Centre', 'Model Performance', 'Explainable AI', 'ML Rigor',
-  'Research Documentation', 'Reports', 'Activity History', 'Settings', 'System Health',
-  'Sector Analysis', 'Emergency & TARP', 'Adaptive ML & TTA', 'Worker Safety & Risk Zones',
-  'AI Vision & YOLO'
+const PRIMARY_MODULES = [
+  'Mission Control',
+  'Digital Mine',
+  'Sensor Intelligence',
+  'Risk Intelligence',
+  'Geological Analysis',
+  'Simulation Lab',
+  'Historical Analytics',
+  'Alerts & History',
+  'Reports',
 ];
+
+const MODULE_ALIASES: Record<string, string> = {
+  'executive-overview': 'Mission Control',
+  'mine-control-room': 'Mission Control',
+  '3d-mine-digital-twin': 'Digital Mine',
+  'sector-intelligence': 'Digital Mine',
+  'trust-and-sensor-intelligence': 'Sensor Intelligence',
+  'data-intelligence': 'Sensor Intelligence',
+  'risk-analysis': 'Risk Intelligence',
+  'evidence-explorer': 'Risk Intelligence',
+  'explainable-ai': 'Risk Intelligence',
+  'sector-analysis': 'Risk Intelligence',
+  'geological-materials': 'Geological Analysis',
+  'ai-vision-and-yolo': 'Geological Analysis',
+  'scenario-simulator': 'Simulation Lab',
+  'risk-timeline': 'Historical Analytics',
+  'advanced-analytics': 'Historical Analytics',
+  'alert-centre': 'Alerts & History',
+  'alert-center': 'Alerts & History',
+  'activity-history': 'Alerts & History',
+  'emergency-and-tarp': 'Alerts & History',
+  'worker-safety-and-risk-zones': 'Alerts & History',
+  'model-performance': 'Research & Validation',
+  'ml-rigor': 'Research & Validation',
+  'research-documentation': 'Research & Validation',
+  'adaptive-ml-and-tta': 'Research & Validation',
+  'talus-ai-copilot': 'Mission Control',
+};
 
 function moduleSlug(moduleName: string) {
   return moduleName.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -47,7 +77,12 @@ function moduleSlug(moduleName: string) {
 
 function moduleFromPath(pathname: string) {
   const slug = pathname.split('/').filter(Boolean).slice(1).join('/');
-  return APP_MODULES.find((moduleName) => moduleSlug(moduleName) === slug) || null;
+  return PRIMARY_MODULES.find((moduleName) => moduleSlug(moduleName) === slug)
+    || MODULE_ALIASES[slug]
+    || (slug === 'research-and-validation' ? 'Research & Validation' : null)
+    || (slug === 'settings' ? 'Settings' : null)
+    || (slug === 'system-health' ? 'System Health' : null)
+    || null;
 }
 
 function Application() {
@@ -55,7 +90,7 @@ function Application() {
   useEffect(()=>{window.scrollTo(0,0)},[location.pathname]);
   const navigate = useNavigate();
   const entered = location.pathname.startsWith('/app');
-  const selectedModule = moduleFromPath(location.pathname) || 'Executive Overview';
+  const selectedModule = moduleFromPath(location.pathname) || 'Mission Control';
   const setSelectedModule = (moduleName: string) => navigate(`/app/${moduleSlug(moduleName)}`);
   const [showAuth, setShowAuth] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -68,6 +103,13 @@ function Application() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [language, setLanguage] = useState("en-IN");
   const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    const pathSlug = location.pathname.split('/').filter(Boolean).slice(1).join('/');
+    if (pathSlug && moduleSlug(selectedModule) !== pathSlug) {
+      navigate(`/app/${moduleSlug(selectedModule)}`, { replace: true });
+    }
+  }, [location.pathname, navigate, selectedModule]);
 
   const refreshTelemetry = async () => {
     try {
@@ -137,14 +179,14 @@ function Application() {
       setTargetSector('S4');
       if(!canWrite()){
         remember('drills',{sector:'S4',level:3,reason:'Severe S4 demo'});
-        setSelectedModule('Alert Centre');setToastMessage('S4 drill saved locally. No notification sent.');
+        setSelectedModule('Alerts & History');setToastMessage('S4 drill saved locally. No notification sent.');
         setTimeout(()=>setToastMessage(''),5000);return;
       }
       const res = await api.triggerCriticalDemo();
       setToastMessage("Sector S4 escalated to Critical! FoS=" + (res.prediction?.factor_of_safety?.toFixed(2) || "0.78"));
       setTimeout(() => setToastMessage(""), 6000);
       refreshTelemetry();
-      setSelectedModule("Alert Centre");
+      setSelectedModule("Alerts & History");
     } catch (e) {
       alert(`Demo failed: ${e.message}`);
     }
@@ -152,13 +194,13 @@ function Application() {
 
   const handleNavigateToSector = (secId) => {
     setTargetSector(secId);
-    setSelectedModule("Sector Analysis");
+    setSelectedModule("Risk Intelligence");
   };
 
   return (
     <>
       {!entered ? (
-        <LandingPage onEnter={() => navigate('/app/executive-overview')} onAuth={() => setShowAuth(true)} />
+        <LandingPage onEnter={() => navigate('/app/mission-control')} onAuth={() => setShowAuth(true)} />
       ) : (
         <ApplicationShell
           collapsed={collapsed}
@@ -176,7 +218,7 @@ function Application() {
           handleRunDemo={handleRunDemo}
         />
       )}
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} onDemo={() => { setShowAuth(false); navigate('/app/executive-overview'); }} />}
+      {showAuth && <AuthModal onClose={() => setShowAuth(false)} onDemo={() => { setShowAuth(false); navigate('/app/mission-control'); }} />}
       {toastMessage && <div className="toast"><AlertTriangle size={16} />{toastMessage}</div>}
     </>
   );
@@ -312,11 +354,24 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
   handleRunDemo: () => Promise<void>;
 }) {
   const groups: Array<{ title: string; items: Array<[string, LucideIcon]> }> = [
-    { title: 'Command Centre', items: [['Executive Overview', Gauge], ['Trust & Sensor Intelligence', ShieldCheck], ['Mine Control Room', Mountain], ['3D Mine Digital Twin', Box], ['Sector Intelligence', Layers3]] },
-    { title: 'Intelligence', items: [['Risk Analysis', AlertTriangle], ['Data Intelligence', Database], ['Geological Materials', Layers3], ['Risk Timeline', Activity]] },
-    { title: 'Decision Support', items: [['TALUS AI Copilot', BrainCircuit], ['Evidence Explorer', Search], ['Scenario Simulator', BarChart3], ['Advanced Analytics', BarChart3], ['Alert Centre', Bell]] },
-    { title: 'Research', items: [['Model Performance', ShieldCheck], ['Explainable AI', BrainCircuit], ['ML Rigor', Activity], ['Adaptive ML & TTA', BrainCircuit], ['Research Documentation', FileText]] },
-    { title: 'System', items: [['Reports', FileText], ['Activity History', Activity], ['Settings', Settings], ['System Health', ShieldCheck]] },
+    {
+      title: 'Primary',
+      items: [
+        ['Mission Control', Gauge],
+        ['Digital Mine', Box],
+        ['Sensor Intelligence', ShieldCheck],
+        ['Risk Intelligence', AlertTriangle],
+        ['Geological Analysis', Layers3],
+        ['Simulation Lab', BarChart3],
+        ['Historical Analytics', Activity],
+        ['Alerts & History', Bell],
+        ['Reports', FileText],
+      ],
+    },
+    {
+      title: 'Secondary',
+      items: [['Research & Validation', BrainCircuit]],
+    },
   ];
   const navigate = (name: string, sector?: string) => {
     if (sector) setTargetSector(sector);
@@ -329,27 +384,24 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
     ...groups.flatMap(group => group.items.map(([label]) => ({ label, open: () => navigate(label) })))
   ].filter(item => item.label.toLowerCase().includes(term)).slice(0, 6);
   const renderPage = () => {
-    if(selectedModule==='Advanced Analytics') return <AdvancedAnalytics sectors={sectors} go={navigate}/>;
+    if(selectedModule==='Historical Analytics') return <AdvancedAnalytics sectors={sectors} go={navigate}/>;
     const s=sectors.find(row=>row.sector_id===targetSector);
-    if (['Sector Analysis','Risk Analysis','Evidence Explorer'].includes(selectedModule))
-      return <Investigation key={targetSector+selectedModule} s={s} evidence={selectedModule==='Evidence Explorer'} go={navigate}/>;
-    if (['Mine Control Room','3D Mine Digital Twin'].includes(selectedModule))
-      return <MineWorkspace twin={selectedModule==='3D Mine Digital Twin'} sectors={sectors} id={targetSector} select={setTargetSector} go={navigate} alerts={alertsReady?activeAlerts:null} refresh={refreshTelemetry}/>;
+    if (selectedModule === 'Risk Intelligence')
+      return <Investigation key={targetSector+selectedModule} s={s} evidence={true} go={navigate}/>;
+    if (selectedModule === 'Digital Mine')
+      return <MineWorkspace twin={true} sectors={sectors} id={targetSector} select={setTargetSector} go={navigate} alerts={alertsReady?activeAlerts:null} refresh={refreshTelemetry}/>;
 
-    if (selectedModule === 'Executive Overview') return <CommandCenter alertsReady={alertsReady} sectors={sectors} activeAlerts={activeAlerts} onNavigateToSector={(id) => navigate('Sector Intelligence', id)} />;
-    if (selectedModule === 'Trust & Sensor Intelligence') return <TrustControlRoom sectorId={targetSector} sectors={sectors} onSelectSector={setTargetSector} />;
-    if (selectedModule === 'Sector Intelligence') return <SectorIntelligence sectorId={targetSector} sectors={sectors} onSelectSector={setTargetSector} />;
-    if (selectedModule === 'Scenario Simulator') return <HazardSimulator soundEnabled={true} />;
-    if (selectedModule === 'Geological Materials') return <VisionYolo />;
-    if (selectedModule === 'Adaptive ML & TTA') return <AdaptiveML />;
-    if (selectedModule === 'Alert Centre') return <EmergencyTARP targetSector={targetSector} setTargetSector={setTargetSector} sectors={sectors} activeAlerts={activeAlerts} onRefreshAlerts={refreshTelemetry} onNavigateToModule={setSelectedModule} />;
-    if (selectedModule === 'Worker Safety & Risk Zones') return <WorkerSafety />;
+    if (selectedModule === 'Mission Control') return <CommandCenter alertsReady={alertsReady} sectors={sectors} activeAlerts={activeAlerts} onNavigateToSector={(id) => navigate('Digital Mine', id)} />;
+    if (selectedModule === 'Sensor Intelligence') return <TrustControlRoom sectorId={targetSector} sectors={sectors} onSelectSector={setTargetSector} />;
+    if (selectedModule === 'Simulation Lab') return <HazardSimulator soundEnabled={true} />;
+    if (selectedModule === 'Geological Analysis') return <VisionYolo />;
+    if (selectedModule === 'Alerts & History') return <EmergencyTARP targetSector={targetSector} setTargetSector={setTargetSector} sectors={sectors} activeAlerts={activeAlerts} onRefreshAlerts={refreshTelemetry} onNavigateToModule={setSelectedModule} />;
     return <EnterprisePages page={selectedModule} sectors={sectors} onNavigate={navigate} />;
   };
   return (
     <div className={`app-shell ${collapsed ? 'collapsed' : ''}`}>
       <aside className="app-sidebar">
-        <button className="brand app-brand" onClick={() => navigate('Executive Overview')}><span className="brand-mark"><Mountain size={18} /></span>{!collapsed && <span>TALUS</span>}</button>
+        <button className="brand app-brand" onClick={() => navigate('Mission Control')}><span className="brand-mark"><Mountain size={18} /></span>{!collapsed && <span>TALUS</span>}</button>
         <button className="collapse-btn" onClick={() => setCollapsed(!collapsed)}><Menu size={18} /></button>
         <nav className="side-nav">
           {groups.map(group => (
@@ -363,7 +415,6 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
             </div>
           ))}
         </nav>
-        <button className="demo-btn" onClick={handleRunDemo}><AlertTriangle size={16} />{!collapsed && <span>Severe S4 Demo</span>}</button>
       </aside>
       <div className="app-main">
         <header className="topbar">
@@ -394,22 +445,22 @@ function ApplicationShell({ alertsReady, collapsed, setCollapsed, selectedModule
             <div className="sector-select"><Layers3 size={15} /><select aria-label="Selected sector" value={targetSector} onChange={(e) => setTargetSector(e.target.value)}>{sectors.map(s => <option key={s.sector_id}>{s.sector_id}</option>)}</select></div>
             <div className={`health ${connected ? '' : 'offline'}`}><span className="status-dot" />{connected ? 'System healthy' : 'Backend unavailable'}</div>
             <a className="icon-btn" href="/" aria-label="TALUS home"><Home size={17} /></a>
-            <button className="icon-btn" aria-label="Alert Centre" onClick={() => navigate('Alert Centre')}><Bell size={17} />{alertsReady && activeAlerts.length > 0 && <span className="notification-dot">{activeAlerts.length}</span>}</button>
+            <button className="icon-btn" aria-label="Alerts and history" onClick={() => navigate('Alerts & History')}><Bell size={17} />{alertsReady && activeAlerts.length > 0 && <span className="notification-dot">{activeAlerts.length}</span>}</button>
             <button className="profile-btn" onClick={() => navigate('Settings')}><CircleUserRound size={18} /><span>{role}</span><ChevronDown size={14} /></button>
           </div>
         </header>
         <main className="app-content mx-auto w-full">
-          {selectedModule === 'Executive Overview' && (
+          {selectedModule === 'Mission Control' && (
             <section className="mission-strip">
               <div>
                 <span className="eyebrow">MINE OPERATIONS / SYNTHETIC DATA</span>
                 <h1>Explore the open pit</h1>
                 <p>Select a sector in the 3D model to inspect its slope and review the evidence behind its risk score.</p>
                 <div className="mission-links">
-                  <button className="primary-btn" onClick={() => navigate('3D Mine Digital Twin')}>Open 3D mine →</button>
-                  <button className="secondary-btn" onClick={() => navigate('Trust & Sensor Intelligence')}>Trust & fault simulator</button>
-                  <button className="secondary-btn" onClick={() => navigate('Evidence Explorer')}>View evidence</button>
-                  <button className="secondary-btn" onClick={() => navigate('Scenario Simulator')}>Simulate changes</button>
+                  <button className="primary-btn" onClick={() => navigate('Digital Mine')}>Open 3D mine →</button>
+                  <button className="secondary-btn" onClick={() => navigate('Sensor Intelligence')}>Trust & fault simulator</button>
+                  <button className="secondary-btn" onClick={() => navigate('Risk Intelligence')}>View evidence</button>
+                  <button className="secondary-btn" onClick={() => navigate('Simulation Lab')}>Simulate changes</button>
                 </div>
               </div>
               <MineAtlas />
